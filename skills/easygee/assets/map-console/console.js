@@ -16,8 +16,27 @@
         "tool.layersMeasurementReady": "图层：测距结果已加入",
         "tool.layersMeasurePrompt": "图层：测距结果会自动加入",
         "tool.inspector": "查看器",
-        "tool.drawAoi": "绘制 AOI",
+        "tool.drawAoi": "绘制研究区 (AOI)",
         "tool.measure": "测距",
+        "tool.rectangle": "矩形",
+        "tool.polygon": "多边形",
+        "tool.resumePolygon": "继续绘制多边形（:count 个顶点）",
+        "mode.polygonPaused": "已暂停绘图，再点研究区按钮继续",
+        "tool.undoPoint": "撤回一点",
+        "tool.cancel": "取消",
+        "tool.finish": "完成",
+        "tool.measureExit": "结束测距",
+        "tool.confirmAoi": "清除研究区？将改用当前视野。",
+        "tool.confirmMeasurements": "清除全部 :count 条测线？",
+        "action.clear": "清除",
+        "mode.polygonInvalid": "请检查重合、共线或交叉的边，再完成绘制",
+        "mode.measureSame": "终点需要与起点不同",
+        "mode.aoiInvalid": "位置超出范围，请在地图内重新选点",
+        "data.showLayers": "查看已有图层",
+        "data.retry": "重试",
+        "card.projectState": "项目状态",
+        "mode.datasetLocated": "已定位到已有图层",
+        "tool.zoomAoi": "缩放至研究区",
         "tool.measureActive": "测距已开启 · 结果自动加入图层",
         "tool.measureUndo": "撤回上一步",
         "tool.clearMeasurements": "清除测距",
@@ -153,9 +172,9 @@
         "pill.datasetLoaded": "已加载 :shown / 共 :matches",
         "pill.datasetLoadedFiltered": "已加载 :shown / 命中 :matches / 全部 :total",
         "data.loadingMore": "继续加载中",
-        "data.ready": "可直接添加 · :count 个图层",
+        "data.ready": "已有 :count 个图层",
         "data.catalogItem": "可处理目录项",
-        "data.addHint": "点击 + 后本地处理并加入地图",
+        "data.addHint": "点名称看详情，点 + 加入地图",
         "data.noResults": "没有匹配的数据集",
         "data.noFavorites": "还没有收藏的数据集。点星标加入收藏夹。",
         "data.addTitle": "加入地图",
@@ -195,13 +214,13 @@
         "mode.favoriteAdded": "已收藏 :dataset",
         "mode.favoriteRemoved": "已取消收藏 :dataset",
         "mode.quotaReady": "配额：:summary",
-        "mode.aoiStart": "AOI：选择第一个角",
-        "mode.aoiCorner": "AOI：选择对角",
+        "mode.aoiStart": "点选第一个角，再点对角",
+        "mode.aoiCorner": "点选对角，完成研究区",
         "mode.aoiDone": "AOI 已更新",
         "mode.aoiOff": "AOI 绘制已关闭",
         "mode.aoiTooSmall": "AOI 太小",
         "mode.polygonStart": "多边形 AOI：点击添加顶点，双击或按 Enter 完成",
-        "mode.polygonVertex": "多边形 AOI：已添加 :count 个顶点",
+        "mode.polygonVertex": "已有 :count 个顶点，双击或按 Enter 完成",
         "mode.polygonTooSmall": "多边形 AOI 至少需要 3 个顶点",
         "mode.ndviBuilding": "正在提取当前 AOI 的 NDVI",
         "mode.ndviDone": "NDVI 均值 :mean，像元 :count",
@@ -265,7 +284,7 @@
         "mode.tiandituKeySessionOnly": "已移除本机副本，当前标签页仍可使用",
         "mode.tiandituKeyRememberFailed": "当前标签页可继续使用，本机加密保存失败",
         "mode.basemapOverlayAdded": "已叠加到图层：:basemap",
-        "mode.measureStart": "测距：点击两个点",
+        "mode.measureStart": "点选起点和终点，测线自动保存到图层",
         "mode.measureOff": "测距已关闭",
         "mode.measureEndpoint": "测距：选择终点",
         "mode.distance": "距离：:distance",
@@ -276,6 +295,10 @@
         "mode.measureCleared": "测距标记已清除",
         "basemap.osm": "OpenStreetMap",
         "basemap.osmNote": "道路与标注",
+        "basemap.cartoAccess": "CARTO 底图密钥",
+        "basemap.cartoHelp": "仅本页使用，刷新后清除。",
+        "basemap.cartoRequired": "需要 CARTO 密钥",
+        "basemap.cartoReady": "本页已设置",
         "basemap.light": "浅色",
         "basemap.lightNote": "突出分析图层",
         "basemap.dark": "深色",
@@ -421,7 +444,7 @@
         "log.measureCleared": "测距标记已清除：:count 条",
         "log.copied": "项目状态已复制",
         "log.clipboardUnavailable": "剪贴板不可用",
-        "log.downloaded": "项目 JSON 已下载",
+        "log.downloaded": "已请求下载项目 JSON",
         "log.clicked": "点击坐标 :lat, :lon",
         "log.quotaOpened": "已打开配额详情",
         "log.language": "界面语言已切换为中文"
@@ -435,6 +458,25 @@
         "tool.inspector": "Inspector",
         "tool.drawAoi": "Draw AOI",
         "tool.measure": "Measure distance",
+        "tool.rectangle": "Rectangle",
+        "tool.polygon": "Polygon",
+        "tool.resumePolygon": "Resume polygon (:count vertices)",
+        "mode.polygonPaused": "Drawing paused. Select the AOI tool to resume.",
+        "tool.undoPoint": "Undo point",
+        "tool.cancel": "Cancel",
+        "tool.finish": "Finish",
+        "tool.measureExit": "Done",
+        "tool.confirmAoi": "Clear the study area and use the current view?",
+        "tool.confirmMeasurements": "Clear all :count measurements?",
+        "action.clear": "Clear",
+        "mode.polygonInvalid": "Check for overlapping, flat or crossing edges.",
+        "mode.measureSame": "Pick a different endpoint.",
+        "mode.aoiInvalid": "Outside map bounds. Pick a point on the map.",
+        "data.showLayers": "View existing layers",
+        "data.retry": "Retry",
+        "card.projectState": "Project state",
+        "mode.datasetLocated": "Showing existing layers",
+        "tool.zoomAoi": "Zoom to study area",
         "tool.measureActive": "Measure on · results are added to Layers",
         "tool.measureUndo": "Undo last step",
         "tool.clearMeasurements": "Clear measurements",
@@ -570,9 +612,9 @@
         "pill.datasetLoaded": "Loaded :shown / :matches",
         "pill.datasetLoadedFiltered": "Loaded :shown / :matches matches / :total total",
         "data.loadingMore": "Loading more",
-        "data.ready": "Ready to add · :count layers",
+        "data.ready": ":count layers in project",
         "data.catalogItem": "processable catalog item",
-        "data.addHint": "Click + to process nearby and add",
+        "data.addHint": "Select a name for details or + to add",
         "data.noResults": "No matching datasets",
         "data.noFavorites": "No favorite datasets yet. Click a star to save one.",
         "data.addTitle": "Add to map",
@@ -618,7 +660,7 @@
         "mode.aoiOff": "AOI draw off",
         "mode.aoiTooSmall": "AOI too small",
         "mode.polygonStart": "Polygon AOI: add vertices, double-click or Enter to finish",
-        "mode.polygonVertex": "Polygon AOI: :count vertices",
+        "mode.polygonVertex": ":count vertices · Double-click or press Enter to finish",
         "mode.polygonTooSmall": "Polygon AOI needs at least 3 vertices",
         "mode.ndviBuilding": "Extracting NDVI for current AOI",
         "mode.ndviDone": "NDVI mean :mean from :count pixels",
@@ -682,7 +724,7 @@
         "mode.tiandituKeySessionOnly": "Local copy removed; this browser tab can still use the key",
         "mode.tiandituKeyRememberFailed": "This tab can keep using the key, but encrypted local storage failed",
         "mode.basemapOverlayAdded": "Added as overlay: :basemap",
-        "mode.measureStart": "Measure: click two points",
+        "mode.measureStart": "Pick two points to save a line to Layers.",
         "mode.measureOff": "Measure off",
         "mode.measureEndpoint": "Measure: choose endpoint",
         "mode.distance": "Distance: :distance",
@@ -693,6 +735,10 @@
         "mode.measureCleared": "Measurement markers cleared",
         "basemap.osm": "OpenStreetMap",
         "basemap.osmNote": "Roads and labels",
+        "basemap.cartoAccess": "CARTO basemap key",
+        "basemap.cartoHelp": "Used until this page is reloaded.",
+        "basemap.cartoRequired": "Requires a CARTO key",
+        "basemap.cartoReady": "Set for this page",
         "basemap.light": "Light",
         "basemap.lightNote": "Clean overlay base",
         "basemap.dark": "Dark",
@@ -838,7 +884,7 @@
         "log.measureCleared": "Measurement markers cleared: :count",
         "log.copied": "Project state copied",
         "log.clipboardUnavailable": "Clipboard write unavailable",
-        "log.downloaded": "Project JSON downloaded",
+        "log.downloaded": "Project JSON download requested",
         "log.clicked": "Clicked :lat, :lon",
         "log.quotaOpened": "Quota details opened",
         "log.language": "Interface language switched to English"
@@ -854,6 +900,8 @@
     let basemapSourceDetailId = null;
     let currentLang = localStorage.getItem('easygee-lang') || 'zh';
     const TIANDITU_TOKEN_STORAGE_KEY = 'easygee-tianditu-tk';
+    let cartoKey = '';
+    let pendingCartoAction = null;
     let tiandituToken = readTiandituToken();
     let tiandituTokenRemembered = false;
     let tiandituCredentialSupported = false;
@@ -863,7 +911,15 @@
     let pendingProfileLayers = [];
     let clickStateKey = 'state.idle';
     let currentModeKey = null;
-    let quotaFocus = false;
+    let captureHint = null;
+    const toolPanels = {
+      'data-panel': 'data-btn',
+      'upload-panel': 'upload-btn',
+      'layers-panel': 'layers-btn',
+      right: 'inspector-btn',
+      'basemap-panel': 'basemap-btn',
+      bottom: 'quota-btn',
+    };
     let catalogTypeFilter = 'all';
     let catalogCategoryFilter = 'all';
     let catalogFavoriteFilter = false;
@@ -941,6 +997,8 @@
     let lastSessionStateText = '';
     let lastSessionActionId = 0;
     let sessionSyncBusy = false;
+    // The profile service only removes saved geometry on an explicit clear.
+    const pendingClears = new Set();
     let sessionActionBusy = false;
     const pendingDatasetIds = new Set();
     const failedDatasetIds = new Map();
@@ -1471,7 +1529,7 @@
         else nameTarget.textContent = t('upload.ready', { count: fileCount });
       }
       const submit = $('upload-submit-btn');
-      if (submit) submit.disabled = fileCount <= 0;
+      if (submit) submit.disabled = fileInput.disabled || fileCount <= 0;
       const list = $('upload-list');
       if (!list) return;
       const uploads = (Array.isArray(STATE.uploads) ? STATE.uploads : []).map(normalizeUploadRecord).filter(Boolean);
@@ -1604,6 +1662,7 @@
     }
     async function uploadSelectedFiles() {
       const input = $('upload-file-input');
+      if (input.disabled) return false;
       const files = Array.from(input?.files || []);
       if (!files.length) return false;
       const oversized = files.find(file => file.size > UPLOAD_CAPABILITIES.maxBytes);
@@ -1618,6 +1677,7 @@
       const form = new FormData();
       files.forEach(file => form.append('files', file, file.name));
       form.append('projection', $('upload-projection').value || 'EPSG:4326');
+      input.disabled = $('upload-projection').disabled = $('upload-submit-btn').disabled = true;
       try {
         const response = await fetch(UPLOAD_CAPABILITIES.endpoint, { method: 'POST', body: form });
         const payload = await response.json().catch(() => ({ ok: false, error: response.statusText || 'upload failed' }));
@@ -1659,7 +1719,6 @@
           ? t('upload.saved', { count: savedRecords.length })
           : t('upload.savedPartial', { total: savedRecords.length, added: addedCount });
         status.classList.toggle('error', addedCount < savedRecords.length);
-        renderUploads();
         syncSessionState('uploads');
         return true;
       } catch (error) {
@@ -1668,6 +1727,9 @@
         status.classList.add('error');
         syncSessionState('upload-failed');
         return false;
+      } finally {
+        input.disabled = $('upload-projection').disabled = false;
+        renderUploads();
       }
     }
     function palettePreviewHtml(palette = []) {
@@ -2236,6 +2298,7 @@
           if (!restoreProfileMapView()) resetHomeView();
           const desiredLayerId = restoredProfileActiveLayerId;
           if (desiredLayerId && layerModels().some(layer => layer?.id === desiredLayerId)) setActiveLayer(desiredLayerId, { reveal: false });
+          syncToolState();
           syncSessionState('profile-restored');
         }
         return changed || restoredLayerCount > 0;
@@ -2254,7 +2317,6 @@
       }
     }
     function showModeKey(key, vars = {}, persist = false) {
-      currentModeKey = { key, vars, persist };
       showMode(t(key, vars), persist);
       currentModeKey = { key, vars, persist };
     }
@@ -2297,7 +2359,6 @@
       if (layersButton) {
         const layersOpen = document.querySelector('.layers-panel')?.classList.contains('open');
         const prompt = !layersOpen && (active || measurementLayerNotice);
-        layersButton.classList.toggle('measurement-prompt', prompt);
         layersButton.classList.toggle('measurement-ready', measurementLayerNotice);
         const label = measurementLayerNotice
           ? t('tool.layersMeasurementReady')
@@ -2326,15 +2387,41 @@
       }
     }
     function syncToolState() {
-      setToolActive('data-btn', document.querySelector('.data-panel').classList.contains('open'));
-      setToolActive('upload-btn', document.querySelector('.upload-panel').classList.contains('open'));
-      setToolActive('layers-btn', document.querySelector('.layers-panel').classList.contains('open'));
-      setToolActive('inspector-btn', document.querySelector('.right').classList.contains('open'));
-      setToolActive('draw-aoi-btn', drawAoiMode || drawPolygonMode);
+      for (const [name, id] of Object.entries(toolPanels)) {
+        const panel = document.querySelector('.' + name);
+        const open = panel.classList.contains('open');
+        panel.inert = !open;
+        setToolActive(id, open);
+        $(id).setAttribute('aria-expanded', String(open));
+      }
+      const drawing = drawAoiMode || drawPolygonMode;
+      setToolActive('draw-aoi-btn', drawing);
+      const drawButton = $('draw-aoi-btn');
+      drawButton.setAttribute('aria-pressed', String(drawing));
+      const paused = pausedPolygon.length > 0 && !drawing;
+      drawButton.classList.toggle('draft-ready', paused);
+      drawButton.title = paused ? t('tool.resumePolygon', { count: pausedPolygon.length }) : t('tool.drawAoi');
+      drawButton.setAttribute('aria-label', drawButton.title);
       setToolActive('measure-btn', measureMode);
       syncMeasurementIndicator();
-      setToolActive('basemap-btn', document.querySelector('.basemap-panel').classList.contains('open'));
-      setToolActive('quota-btn', quotaFocus && document.querySelector('.bottom').classList.contains('open'));
+      $('capture-tools').hidden = !drawing && !measureMode;
+      $('capture-exit-btn').textContent = t(measureMode ? 'tool.measureExit' : 'tool.cancel');
+      $('rect-btn').hidden = $('polygon-btn').hidden = !drawing;
+      $('rect-btn').setAttribute('aria-pressed', String(drawAoiMode));
+      $('polygon-btn').setAttribute('aria-pressed', String(drawPolygonMode));
+      $('aoi-undo-btn').hidden = !drawing;
+      $('aoi-undo-btn').disabled = !drawAoiStart && !drawPolygonPoints.length;
+      $('aoi-finish-btn').hidden = !drawPolygonMode;
+      $('aoi-finish-btn').disabled = drawPolygonPoints.length < 3;
+      if (captureHint) $('capture-hint').textContent = t(captureHint.key, captureHint.vars);
+      map.getContainer().classList.toggle('measuring', measureMode);
+      const homeTitle = t(hasAoi() ? 'tool.zoomAoi' : 'tool.home');
+      $('home-btn').title = homeTitle;
+      $('home-btn').setAttribute('aria-label', homeTitle);
+    }
+    function showCaptureHint(key, vars = {}) {
+      captureHint = { key, vars };
+      syncToolState();
     }
     function applyI18n() {
       document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
@@ -2409,9 +2496,38 @@
       return meta?.nameKey ? t(meta.nameKey) : String(meta?.name || meta?.id || 'Basemap');
     }
     function basemapDisplayNote(meta) {
+      if (isCartoBasemap(meta) && !cartoKey) return t('basemap.cartoRequired');
       if (meta?.noteKey) return t(meta.noteKey);
       const provider = String(meta?.provider || meta?.service || '-');
       return t('basemap.customNote', { type: String(meta?.type || 'xyz').toUpperCase(), provider });
+    }
+    function isCartoBasemap(meta) {
+      return !meta?.custom && Boolean(meta?.url?.startsWith('https://basemaps.cartocdn.com/'));
+    }
+    function closeCartoForm() {
+      $('carto-auth').open = false;
+      $('carto-key').value = '';
+      pendingCartoAction = null;
+    }
+    function requestCartoKey(resume) {
+      openPanel('basemap-panel');
+      pendingCartoAction = resume;
+      $('carto-auth').open = true;
+      $('carto-key').focus();
+      $('carto-auth').scrollIntoView({ block: 'nearest' });
+      return false;
+    }
+    function applyCartoKey(event) {
+      event.preventDefault();
+      const input = $('carto-key');
+      if (!input.value.trim()) return input.focus();
+      // Only the built-in tile layer gets the key. Never mutate a saved URL.
+      cartoKey = input.value.trim();
+      const resume = pendingCartoAction;
+      closeCartoForm();
+      rebuildBasemapRegistry(currentBasemap);
+      BUILTIN_BASEMAPS.filter(isCartoBasemap).forEach(meta => reloadBasemapOverlays(meta.id));
+      if (resume) resume();
     }
     function normalizeTiandituToken(value) {
       const token = String(value || '').trim();
@@ -2461,7 +2577,7 @@
       return true;
     }
     function requestTiandituToken() {
-      document.querySelector('.basemap-panel')?.classList.add('open');
+      openPanel('basemap-panel');
       tiandituKeyEditing = true;
       renderTiandituAuth();
       setTiandituAuthOpen(true);
@@ -2686,6 +2802,7 @@
       basemapSourceDetailId = basemapSourceOpen ? String(sourceId || currentBasemap) : null;
       const card = $('basemap-source-card');
       const badge = $('active-layer-badge');
+      card.inert = !basemapSourceOpen;
       card.classList.toggle('open', basemapSourceOpen);
       card.setAttribute('aria-hidden', basemapSourceOpen ? 'false' : 'true');
       badge.setAttribute('aria-expanded', basemapSourceOpen ? 'true' : 'false');
@@ -2727,6 +2844,7 @@
       return `${name} - ${dataset} | ${fullBasemapBadge()}`;
     }
     function renderBasemapChoices() {
+      $('carto-state').textContent = cartoKey ? t('basemap.cartoReady') : '';
       const current = $('basemap-current');
       if (current) current.textContent = displayBasemapName();
       const count = $('basemap-custom-count');
@@ -2764,8 +2882,7 @@
         list.querySelectorAll('.basemap-choice').forEach(button => {
           button.addEventListener('click', () => {
             if (setBasemap(button.dataset.basemap)) {
-              document.querySelector('.basemap-panel').classList.remove('open');
-              syncToolState();
+              closeFloatingPanels(true);
             }
           });
         });
@@ -3214,6 +3331,7 @@
     function setDefaultBasemap(id) {
       const meta = BASEMAPS.find(item => item.id === id);
       if (!meta) return false;
+      if (isCartoBasemap(meta) && !cartoKey) return requestCartoKey(() => setDefaultBasemap(meta.id));
       if (isTiandituBasemap(meta) && !tiandituToken) return requestTiandituToken();
       defaultBasemapId = meta.id;
       renderBasemapChoices();
@@ -3247,7 +3365,7 @@
     }
     function normalizeCatalogType(item) {
       const raw = String(item.type || item.scale || '').toLowerCase();
-      if (raw.includes('image_collection') || raw.includes('image collection')) return 'image_collection';
+      if (/image[ _-]?collection/.test(raw)) return 'image_collection';
       if (raw.includes('image')) return 'image';
       if (raw.includes('table') || raw.includes('feature') || raw.includes('vector')) return 'table';
       return 'other';
@@ -3434,8 +3552,7 @@
     function renderCatalogFacets() {
       const searchItems = searchMatchedCatalog();
       const favoriteCount = favoriteCatalogItems(searchItems).length;
-      const facetItems = catalogFavoriteFilter ? favoriteCatalogItems(searchItems) : searchItems;
-      const typeCounts = facetItems.reduce((counts, item) => {
+      const typeCounts = searchItems.reduce((counts, item) => {
         const type = normalizeCatalogType(item);
         counts[type] = (counts[type] || 0) + 1;
         counts.all = (counts.all || 0) + 1;
@@ -3443,34 +3560,33 @@
       }, {});
       const typeOrder = ['all', 'image_collection', 'image', 'table', 'other'];
       const favoriteChip = `
-            <button class="type-chip favorite-chip ${catalogFavoriteFilter ? 'active' : ''}" data-favorite-filter="true" type="button">
+            <button class="type-chip favorite-chip ${catalogFavoriteFilter ? 'active' : ''}" data-favorite-filter="true" aria-label="${escapeHtml(t('catalog.favorites'))}" aria-pressed="${catalogFavoriteFilter}" type="button">
               ${escapeHtml(t('catalog.favoriteChip', { count: favoriteCount }))}
             </button>
           `;
       $('type-chip-list').innerHTML = favoriteChip + typeOrder
-        .filter(type => type === 'all' || typeCounts[type])
+        .filter(type => type === 'all' || type === catalogTypeFilter || typeCounts[type])
         .map(type => {
           const label = type === 'all'
             ? catalogTypeLabel(type)
             : `${catalogTypeLabel(type)} (${typeCounts[type] || 0})`;
           return `
-            <button class="type-chip ${catalogTypeFilter === type ? 'active' : ''}" data-type="${escapeHtml(type)}" type="button">
+            <button class="type-chip ${!catalogFavoriteFilter && catalogTypeFilter === type ? 'active' : ''}" aria-pressed="${!catalogFavoriteFilter && catalogTypeFilter === type}" data-type="${escapeHtml(type)}" type="button">
               ${escapeHtml(label)}
             </button>
           `;
         }).join('');
       document.querySelectorAll('.type-chip').forEach(button => {
         button.addEventListener('click', () => {
-          if (button.dataset.favoriteFilter) {
-            catalogFavoriteFilter = !catalogFavoriteFilter;
-            renderDatasets(filteredCatalog());
-            return;
-          }
-          catalogTypeFilter = button.dataset.type;
+          catalogFavoriteFilter = Boolean(button.dataset.favoriteFilter);
+          catalogTypeFilter = button.dataset.type || 'all';
+          catalogCategoryFilter = 'all';
+          closeDatasetDetail();
           renderDatasets(filteredCatalog());
         });
       });
 
+      const facetItems = catalogFavoriteFilter ? favoriteCatalogItems(searchItems) : searchItems;
       const categoryBase = facetItems.filter(item => catalogTypeFilter === 'all' || normalizeCatalogType(item) === catalogTypeFilter);
       const categoryCounts = categoryBase.reduce((counts, item) => {
         const category = catalogCategoryKey(item);
@@ -3479,31 +3595,18 @@
         return counts;
       }, {});
       const query = catalogCategoryQuery.trim().toLowerCase();
+      categoryCounts.all ??= 0;
+      categoryCounts[catalogCategoryFilter] ??= 0;
       const categories = Object.entries(categoryCounts)
         .filter(([category]) => category === 'all' || !query || catalogCategoryLabel(category).toLowerCase().includes(query) || category.includes(query))
         .sort((a, b) => a[0] === 'all' ? -1 : b[0] === 'all' ? 1 : b[1] - a[1] || catalogCategoryLabel(a[0]).localeCompare(catalogCategoryLabel(b[0])));
-      const favoriteCategory = !query || t('catalog.favorites').toLowerCase().includes(query) || 'favorites'.includes(query)
-        ? `
-        <button class="category-button favorite-filter ${catalogFavoriteFilter ? 'active' : ''}" data-favorite-category="true" type="button">
-          <span>${escapeHtml(t('catalog.favorites'))}</span><span class="category-count">${favoriteCount}</span>
-        </button>
-      `
-        : '';
-      $('category-list').innerHTML = favoriteCategory + categories.map(([category, count]) => `
-        <button class="category-button ${!catalogFavoriteFilter && catalogCategoryFilter === category ? 'active' : ''}" data-category="${escapeHtml(category)}" type="button">
+      $('category-list').innerHTML = categories.map(([category, count]) => `
+        <button aria-pressed="${catalogCategoryFilter === category}" class="category-button ${catalogCategoryFilter === category ? 'active' : ''}" data-category="${escapeHtml(category)}" type="button">
           <span>${escapeHtml(catalogCategoryLabel(category))}</span><span class="category-count">${count}</span>
         </button>
       `).join('');
       document.querySelectorAll('.category-button').forEach(button => {
         button.addEventListener('click', () => {
-          if (button.dataset.favoriteCategory) {
-            catalogFavoriteFilter = true;
-            catalogTypeFilter = 'all';
-            catalogCategoryFilter = 'all';
-            renderDatasets(filteredCatalog());
-            return;
-          }
-          catalogFavoriteFilter = false;
           catalogCategoryFilter = button.dataset.category;
           renderDatasets(filteredCatalog());
         });
@@ -3655,6 +3758,14 @@
           <button class="dataset-detail-close" id="dataset-detail-close" title="${escapeHtml(t('tool.close'))}" aria-label="${escapeHtml(t('tool.close'))}" type="button">&times;</button>
         </div>
         <div class="dataset-detail-body">
+          <div id="dataset-detail-status" role="status" hidden></div>
+          <div class="dataset-detail-actions">
+            <button class="dataset-detail-command primary" id="dataset-detail-add" type="button">${escapeHtml(t('data.addFromDetail'))}</button>
+            <button class="dataset-detail-command" id="dataset-detail-copy" type="button">${escapeHtml(t('data.copyId'))}</button>
+            <button class="dataset-detail-command" id="dataset-detail-copy-context" type="button">${escapeHtml(t('data.copyContext'))}</button>
+            ${catalogUrl ? `<a class="dataset-detail-link" href="${escapeHtml(catalogUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t('data.openCatalog'))}</a>` : ''}
+            ${sampleCode ? `<a class="dataset-detail-link" href="${escapeHtml(sampleCode)}" target="_blank" rel="noreferrer">${escapeHtml(t('data.openSample'))}</a>` : ''}
+          </div>
           ${thumb ? `<img class="dataset-detail-thumb" src="${escapeHtml(thumb)}" alt="">` : ''}
           <div class="dataset-detail-badges">
             <span class="dataset-detail-badge">${escapeHtml(sourceLabel)}</span>
@@ -3665,23 +3776,18 @@
           ${datasetDetailSection('data.detailDescription', description)}
           ${datasetDetailSection('data.detailProvider', provider)}
           ${datasetDetailSection('data.detailDates', dates)}
+          ${datasetDetailSection('data.attrResolution', datasetResolutionText(item))}
           ${datasetDetailSection('data.detailTags', tags)}
           ${datasetDetailSection('data.previewRecipe', previewRecipe)}
-          <div class="dataset-detail-actions">
-            <button class="dataset-detail-command primary" id="dataset-detail-add" type="button">${escapeHtml(t('data.addFromDetail'))}</button>
-            <button class="dataset-detail-command" id="dataset-detail-copy" type="button">${escapeHtml(t('data.copyId'))}</button>
-            <button class="dataset-detail-command" id="dataset-detail-copy-context" type="button">${escapeHtml(t('data.copyContext'))}</button>
-            ${catalogUrl ? `<a class="dataset-detail-link" href="${escapeHtml(catalogUrl)}" target="_blank" rel="noreferrer">${escapeHtml(t('data.openCatalog'))}</a>` : ''}
-            ${sampleCode ? `<a class="dataset-detail-link" href="${escapeHtml(sampleCode)}" target="_blank" rel="noreferrer">${escapeHtml(t('data.openSample'))}</a>` : ''}
-          </div>
         </div>
       `;
     }
-    function closeDatasetDetail() {
+    function closeDatasetDetail(restoreFocus = false) {
       const detail = $('dataset-detail');
       detail.classList.remove('open');
       detail.innerHTML = '';
       document.querySelector('.data-panel').classList.remove('detail-open');
+      if (restoreFocus) ($('dataset-list').querySelector('.dataset-item.active') || $('dataset-search')).focus({ preventScroll: true });
     }
     function renderDatasetDetail(datasetId) {
       const item = datasetById(datasetId);
@@ -3690,10 +3796,12 @@
         return;
       }
       const detail = $('dataset-detail');
+      detail.dataset.id = datasetId;
       detail.innerHTML = datasetDetailHtml(item);
       detail.classList.add('open');
       document.querySelector('.data-panel').classList.add('detail-open');
-      $('dataset-detail-close')?.addEventListener('click', closeDatasetDetail);
+      syncDatasetDetailAction();
+      $('dataset-detail-close')?.addEventListener('click', () => closeDatasetDetail(true));
       $('dataset-detail-add')?.addEventListener('click', () => importDatasetToMap(item.id));
       $('dataset-detail-copy')?.addEventListener('click', async () => {
         try {
@@ -3712,10 +3820,26 @@
         }
       });
     }
-    function setActiveDataset(datasetId) {
+    function syncDatasetDetailAction() {
+      const button = $('dataset-detail-add');
+      if (!button) return;
+      button.disabled = pendingDatasetIds.has(activeDatasetId);
+      button.textContent = datasetActionTitle(activeDatasetId);
+      const error = failedDatasetIds.get(activeDatasetId);
+      const status = $('dataset-detail-status');
+      status.hidden = !error;
+      status.textContent = error ? t('mode.datasetFailed', { message: error.slice(0, 180) }) : '';
+    }
+    function datasetActionTitle(id, ready = datasetLayerIds(id).length > 0) {
+      if (pendingDatasetIds.has(id)) return t('data.processing');
+      if (ready) return t('data.showLayers');
+      return t(failedDatasetIds.has(id) ? 'data.retry' : 'data.addTitle');
+    }
+    function setActiveDataset(datasetId, showDetail = true) {
       activeDatasetId = datasetId;
       document.querySelectorAll('.dataset-item').forEach(item => item.classList.toggle('active', item.dataset.dataset === datasetId));
-      renderDatasetDetail(datasetId);
+      if (showDetail) renderDatasetDetail(datasetId);
+      else if ($('dataset-detail').classList.contains('open') && $('dataset-detail').dataset.id !== datasetId) closeDatasetDetail();
       syncSessionState('selected-dataset');
       logMsg('log.datasetSelected', { dataset: datasetId });
     }
@@ -4383,6 +4507,10 @@
     }
     function createBasemapLayer(meta, overrideOptions = {}) {
       const options = { ...(meta.options || {}), ...overrideOptions };
+      if (isCartoBasemap(meta)) {
+        if (!cartoKey) throw new Error('CARTO key required');
+        return L.tileLayer(meta.url + '?key=' + encodeURIComponent(cartoKey), options);
+      }
       if (isTiandituBasemap(meta)) return createTiandituBasemapLayer(meta, options);
       if (meta.custom && meta.type === 'pmtiles') {
         return window.pmtiles.leafletRasterLayer(getPmtilesArchive(meta.url), options);
@@ -4448,7 +4576,7 @@
         provider: 'CARTO · OpenStreetMap contributors',
         service: 'CARTO Positron',
         sourceUrl: 'https://carto.com/basemaps/',
-        url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+        url: 'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
         options: { maxZoom: 20, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }
       },
       {
@@ -4459,7 +4587,7 @@
         provider: 'CARTO · OpenStreetMap contributors',
         service: 'CARTO Dark Matter',
         sourceUrl: 'https://carto.com/basemaps/',
-        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+        url: 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
         options: { maxZoom: 20, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }
       },
       {
@@ -4470,7 +4598,7 @@
         provider: 'CARTO · OpenStreetMap contributors',
         service: 'CARTO Voyager',
         sourceUrl: 'https://carto.com/basemaps/',
-        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+        url: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
         options: { maxZoom: 20, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }
       },
       {
@@ -4777,18 +4905,13 @@
     }
 
     function revealLayerPanel(id) {
-      document.querySelector('.data-panel').classList.remove('open');
-      document.querySelector('.upload-panel').classList.remove('open');
-      document.querySelector('.basemap-panel').classList.remove('open');
-      document.querySelector('.right').classList.remove('open');
-      document.querySelector('.bottom').classList.remove('open');
-      document.querySelector('.layers-panel').classList.add('open');
-      syncToolState();
+      openPanel('layers-panel');
       if (id) setActiveLayer(id);
     }
     function addBasemapOverlay(sourceId) {
       const meta = basemapMetaById(sourceId);
       if (!meta) return false;
+      if (isCartoBasemap(meta) && !cartoKey) return requestCartoKey(() => addBasemapOverlay(meta.id));
       if (isTiandituBasemap(meta) && !tiandituToken) return requestTiandituToken();
       const existing = STATE.layers.find(layer => isBasemapOverlayLayer(layer) && layer.sourceId === meta.id);
       if (existing) {
@@ -4838,7 +4961,7 @@
       return {
         id: AOI_LAYER_ID,
         name: 'AOI',
-        dataset: STATE.aoi.type === 'polygon' ? 'Drawn polygon AOI' : 'Drawn rectangle AOI',
+        dataset: t(STATE.aoi.type === 'polygon' ? 'tool.polygon' : 'tool.rectangle'),
         type: 'aoi',
         shown: STATE.aoiShown !== false,
         opacity: STATE.aoiStyle.opacity,
@@ -4907,6 +5030,7 @@
     let drawAoiStart = null;
     let drawAoiPreview = null;
     let drawPolygonPoints = [];
+    let pausedPolygon = [];
     let polygonDoubleClickZoomWasEnabled = false;
     let measureMode = false;
     let measurementLayerNotice = false;
@@ -4942,11 +5066,8 @@
       const readyCount = datasetLayerIds(item.id).length;
       const ready = readyCount > 0;
       const pending = pendingDatasetIds.has(item.id);
-      const failed = failedDatasetIds.has(item.id);
-      const addTitle = pending ? t('data.processing') : t('data.addTitle');
-      const provider = item.provider ? `<div class="dataset-provider">${escapeHtml(item.provider)}</div>` : '';
-      const tagsText = [catalogCategoryLabel(catalogCategoryKey(item)), item.tags, item.license].filter(Boolean).join(' · ');
-      const tags = tagsText ? `<div class="dataset-tags">${escapeHtml(tagsText)}</div>` : '';
+      const failed = !ready && failedDatasetIds.has(item.id);
+      const addTitle = datasetActionTitle(item.id, ready);
       const statusKey = pending ? 'data.processing' : failed ? 'data.failed' : ready ? 'data.ready' : '';
       const statusText = ready ? t(statusKey, { count: readyCount }) : statusKey ? t(statusKey) : '';
       const statusClass = pending ? 'pending' : failed ? 'error' : ready ? '' : 'muted';
@@ -4954,20 +5075,17 @@
       const attrs = datasetAttrsHtml(item, typeLabel);
       const favorite = isFavoriteDataset(item.id);
       const favoriteTitle = favorite ? t('data.unfavoriteTitle') : t('data.favoriteTitle');
-      const sourceLabel = catalogSourceLabel(item);
       return `
         <div class="dataset-item ${activeDatasetId === item.id ? 'active' : ''}" data-dataset="${escapeHtml(item.id)}" role="button" tabindex="0">
           <div>
             <div class="dataset-name">${escapeHtml(item.label)}</div>
-            <div class="dataset-meta">${escapeHtml(item.id)} | ${escapeHtml(typeLabel)} | ${escapeHtml(sourceLabel)} | ${escapeHtml(item.scale || item.category || '')}</div>
+            <div class="dataset-meta" title="${escapeHtml(item.id)}">${escapeHtml(item.id)}</div>
             ${attrs}
-            ${tags}
-            ${provider}
             ${statusText ? `<div class="dataset-status ${statusClass}">${escapeHtml(statusText)}</div>` : ''}
           </div>
           <div class="dataset-actions">
             <button class="dataset-favorite icon-btn ${favorite ? 'active' : ''}" data-action="favorite" title="${escapeHtml(favoriteTitle)}" aria-label="${escapeHtml(favoriteTitle)}" aria-pressed="${favorite ? 'true' : 'false'}" type="button">__EASYGEE_ICON_FAVORITE__</button>
-            <button class="dataset-add icon-btn" data-action="add" title="${escapeHtml(addTitle)}" aria-label="${escapeHtml(addTitle)}" type="button" ${pending ? 'disabled' : ''}>__EASYGEE_ICON_ADD__</button>
+            <button class="dataset-add icon-btn" data-action="add" title="${escapeHtml(addTitle)}" aria-label="${escapeHtml(addTitle)}" type="button" ${pending ? 'disabled' : ''}>${ready ? '__EASYGEE_ICON_LAYERS__' : '__EASYGEE_ICON_ADD__'}</button>
           </div>
         </div>
       `;
@@ -4987,14 +5105,13 @@
         item.dataset.bound = 'true';
         item.addEventListener('click', event => {
           if (event.target.closest('[data-action="add"], [data-action="favorite"]')) return;
-          document.querySelectorAll('.dataset-item').forEach(item => item.classList.remove('active'));
-          item.classList.add('active');
           setActiveDataset(item.dataset.dataset);
         });
         item.addEventListener('keydown', event => {
-          if (event.key !== 'Enter' && event.key !== ' ') return;
+          if (event.target !== item || (event.key !== 'Enter' && event.key !== ' ')) return;
           event.preventDefault();
           setActiveDataset(item.dataset.dataset);
+          $('dataset-detail-close')?.focus({ preventScroll: true });
         });
         item.querySelector('[data-action="add"]').addEventListener('click', event => {
           event.stopPropagation();
@@ -5003,6 +5120,10 @@
         item.querySelector('[data-action="favorite"]').addEventListener('click', event => {
           event.stopPropagation();
           toggleFavoriteDataset(item.dataset.dataset);
+          if (!event.detail) {
+            const row = [...$('dataset-list').querySelectorAll('.dataset-item')].find(next => next.dataset.dataset === item.dataset.dataset);
+            (row?.querySelector('.dataset-favorite') || $('dataset-search')).focus({ preventScroll: true });
+          }
         });
       });
     }
@@ -5032,9 +5153,13 @@
 
     function renderDatasets(items) {
       renderCatalogFacets();
+      const list = $('dataset-list');
+      const sameList = items.length === catalogListItems.length && items.every((item, index) => item.id === catalogListItems[index].id);
+      const scrollTop = sameList ? list.scrollTop : 0;
+      const rendered = sameList ? catalogRenderedCount : 0;
       catalogListItems = items;
       catalogRenderedCount = 0;
-      const list = $('dataset-list');
+      syncDatasetDetailAction();
       if (activeDatasetId && !datasetById(activeDatasetId)) {
         activeDatasetId = null;
         closeDatasetDetail();
@@ -5042,12 +5167,12 @@
       }
       if (!items.length) {
         updateCatalogCount();
-        list.innerHTML = `<div class="dataset-empty">${escapeHtml(t(catalogFavoriteFilter ? 'data.noFavorites' : 'data.noResults'))}</div>`;
+        list.innerHTML = `<div class="dataset-empty">${escapeHtml(t(catalogFavoriteFilter && !favoriteDatasetIds.size ? 'data.noFavorites' : 'data.noResults'))}</div>`;
         return;
       }
       list.innerHTML = '';
-      appendDatasetBatch();
-      list.scrollTop = 0;
+      do { appendDatasetBatch(); } while (catalogRenderedCount < rendered);
+      list.scrollTop = scrollTop;
     }
 
     async function requestCatalogLayer(datasetId) {
@@ -5086,7 +5211,7 @@
       } catch (error) {
         const message = error && error.message ? error.message : String(error);
         failedDatasetIds.set(datasetId, message);
-        showModeKey('mode.datasetFailed', { message: message.slice(0, 90) }, true);
+        showModeKey('mode.datasetFailed', { message: message.slice(0, 90) });
         logMsg('log.datasetFailed', { dataset: datasetId });
         return false;
       } finally {
@@ -5097,21 +5222,16 @@
     }
 
     async function importDatasetToMap(datasetId) {
-      setActiveDataset(datasetId);
+      if (pendingDatasetIds.has(datasetId)) return false;
+      setActiveDataset(datasetId, false);
       const ids = datasetLayerIds(datasetId);
       if (!ids.length) {
         return requestCatalogLayer(datasetId);
       }
-      ids.forEach(id => {
-        const record = layerRegistry.get(id);
-        if (!record) return;
-        record.meta.shown = true;
-        if (!map.hasLayer(record.tile)) record.tile.addTo(map);
-      });
-      renderLayers();
-      setActiveLayer(ids[0]);
-      showModeKey('mode.datasetAdded', { count: ids.length });
-      logMsg('log.datasetAdded', { dataset: datasetId });
+      // A source may back several different recipes. Keep their visibility choices intact.
+      if (ids.length === 1) setLayerVisibility(ids[0], true, { reveal: false });
+      revealLayerPanel(ids[0]);
+      showModeKey('mode.datasetLocated');
       return true;
     }
 
@@ -5133,6 +5253,7 @@
     }
 
     function clearAoi() {
+      pausedPolygon = [];
       STATE.aoi = null;
       STATE.bounds = null;
       STATE.aoiShown = true;
@@ -5142,6 +5263,7 @@
       renderAoiLayer();
       renderLayers();
       if (activeLayerId === AOI_LAYER_ID) setActiveLayer(STATE.layers[0]?.id || PRIMARY_BASEMAP_LAYER_ID, { reveal: false });
+      syncToolState();
       syncSessionState('aoi-cleared');
       logMsg('log.aoiCleared');
       return true;
@@ -5592,7 +5714,38 @@
         return false;
       }
     }
+    function dismissLayerClear(restoreFocus = false) {
+      const prompt = document.querySelector('.layer-clear');
+      if (!prompt) return;
+      const button = prompt.closest('.layer-item').querySelector('[data-action="remove"]');
+      prompt.remove();
+      if (restoreFocus) button.focus({ preventScroll: true });
+    }
+    function requestLayerClear(item, id) {
+      dismissLayerClear();
+      const prompt = document.createElement('div');
+      prompt.className = 'layer-clear';
+      const question = id === AOI_LAYER_ID ? t('tool.confirmAoi') : t('tool.confirmMeasurements', { count: STATE.measurements.length });
+      prompt.innerHTML = `<span>${escapeHtml(question)}</span>
+        <button type="button" data-action="cancel">${escapeHtml(t('tool.cancel'))}</button>
+        <button type="button" data-action="confirm">${escapeHtml(t('action.clear'))}</button>`;
+      item.appendChild(prompt);
+      const cancel = prompt.querySelector('[data-action="cancel"]');
+      cancel.addEventListener('click', () => dismissLayerClear(true));
+      prompt.querySelector('[data-action="confirm"]').addEventListener('click', () => removeLayer(id));
+      cancel.focus({ preventScroll: true });
+      prompt.scrollIntoView({ block: 'nearest' });
+    }
+    function renderMapCredits() {
+      const visible = STATE.layers.filter(layer => isBasemapOverlayLayer(layer) && layer.shown && layerRegistry.has(layer.id))
+        .map(layer => basemapMetaById(layer.sourceId));
+      if (primaryBasemapShown) visible.push(currentBasemapMeta());
+      const carto = visible.some(isCartoBasemap);
+      $('carto-credit').hidden = !carto;
+      $('map-credits').hidden = !carto && !visible.some(meta => meta?.id === 'OSM');
+    }
     function renderLayers() {
+      renderMapCredits();
       const operationalModels = operationalLayerModels();
       const primaryModel = primaryBasemapLayerModel();
       const models = [...operationalModels, primaryModel];
@@ -5721,7 +5874,8 @@
         });
         item.querySelector('[data-action="remove"]')?.addEventListener('click', event => {
           event.stopPropagation();
-          removeLayer(id);
+          if (id === AOI_LAYER_ID || id === MEASUREMENTS_LAYER_ID) requestLayerClear(item, id);
+          else removeLayer(id);
         });
         item.querySelector('[data-action="refresh"]')?.addEventListener('click', event => {
           event.stopPropagation();
@@ -5806,7 +5960,7 @@
         setActiveBadgeLabel(badgeLabel);
         $('detail-name').textContent = layer.name;
         $('detail-dataset').textContent = t('measurements.summary', { count: summary.count, total: summary.totalLabel });
-        $('detail-type').textContent = 'Measurements';
+        $('detail-type').textContent = t('measurements.layerName');
         $('detail-recipe').textContent = '-';
         $('detail-opacity').textContent = `${Math.round(layer.opacity * 100)}%`;
         $('legend').innerHTML = `<div class="legend-row"><span class="swatch" style="background:${escapeHtml(DEFAULT_MEASUREMENTS_STYLE.color)}"></span><span>${escapeHtml(t('measurements.legend'))}</span></div>`;
@@ -5856,14 +6010,44 @@
     function boundsLabel(bounds) {
       return `${fmt(bounds[0][0], 4)}, ${fmt(bounds[0][1], 4)} - ${fmt(bounds[1][0], 4)}, ${fmt(bounds[1][1], 4)}`;
     }
-    function closeFloatingPanels() {
-      quotaFocus = false;
-      document.querySelector('.data-panel').classList.remove('open');
-      document.querySelector('.upload-panel').classList.remove('open');
-      document.querySelector('.layers-panel').classList.remove('open');
-      document.querySelector('.right').classList.remove('open');
-      document.querySelector('.bottom').classList.remove('open');
-      document.querySelector('.basemap-panel').classList.remove('open');
+    function currentPanel() {
+      return Object.keys(toolPanels).find(name => document.querySelector('.' + name).classList.contains('open'));
+    }
+    function closeFloatingPanels(restoreFocus = false) {
+      const name = currentPanel();
+      if (!name) return;
+      if (name === 'data-panel') closeDatasetDetail();
+      if (name === 'basemap-panel') closeCartoForm();
+      if (name === 'layers-panel') dismissLayerClear();
+      document.querySelector('.' + name).classList.remove('open');
+      syncToolState();
+      if (restoreFocus) $(toolPanels[name]).focus({ preventScroll: true });
+    }
+    function openPanel(name) {
+      if (currentPanel() === name) return;
+      exitCapture(false);
+      closeFloatingPanels();
+      if (basemapSourceOpen) setBasemapSourceOpen(false);
+      document.querySelector('.' + name).classList.add('open');
+      if (name === 'layers-panel') measurementLayerNotice = false;
+      if (name === 'upload-panel') renderUploads();
+      if (name === 'basemap-panel') renderBasemapChoices();
+      if (name === 'bottom') logMsg('log.quotaOpened');
+      syncToolState();
+    }
+    function exitCapture(announce = true) {
+      if (!announce && drawPolygonMode && drawPolygonPoints.length) {
+        pausedPolygon = drawPolygonPoints;
+        showModeKey('mode.polygonPaused');
+      }
+      if (drawAoiMode || drawPolygonMode) stopDrawAoiMode(announce);
+      if (!measureMode) return;
+      measureMode = false;
+      measurePoints = [];
+      measureDraftLayer.clearLayers();
+      syncToolState();
+      if (announce) showModeKey('mode.measureOff');
+      logMsg('log.measureOff');
     }
     function clearAoiPreview() {
       drawAoiLayer.clearLayers();
@@ -5885,51 +6069,43 @@
         logMsg('log.aoiOff');
       }
     }
-    function startRectangleAoiMode() {
-      if (drawAoiMode && !drawPolygonMode) {
-        stopDrawAoiMode(true);
-        return;
-      }
-      measureMode = false;
-      measurePoints = [];
-      measureDraftLayer.clearLayers();
+    function startDrawing(polygon = false) {
+      if (polygon ? drawPolygonMode : drawAoiMode) return;
+      exitCapture(false);
       closeFloatingPanels();
-      stopDrawAoiMode(false);
-      drawAoiMode = true;
-      drawAoiStart = null;
-      map.getContainer().classList.add('draw-aoi');
-      syncToolState();
-      showModeKey('mode.aoiStart', {}, true);
-      logMsg('log.aoiOn');
-    }
-    function startPolygonAoiMode() {
-      if (drawPolygonMode) {
-        stopDrawAoiMode(true);
-        return;
-      }
-      measureMode = false;
-      measurePoints = [];
-      measureDraftLayer.clearLayers();
-      closeFloatingPanels();
-      stopDrawAoiMode(false);
-      drawPolygonMode = true;
-      drawAoiMode = false;
-      drawPolygonPoints = [];
-      polygonDoubleClickZoomWasEnabled = map.doubleClickZoom.enabled();
+      if (basemapSourceOpen) setBasemapSourceOpen(false);
+      $('mode-chip').classList.remove('show');
+      drawAoiMode = !polygon;
+      drawPolygonMode = polygon;
+      polygonDoubleClickZoomWasEnabled = polygon && map.doubleClickZoom.enabled();
       if (polygonDoubleClickZoomWasEnabled) map.doubleClickZoom.disable();
-      map.getContainer().classList.add('draw-polygon');
-      syncToolState();
-      showModeKey('mode.polygonStart', {}, true);
+      map.getContainer().classList.add(polygon ? 'draw-polygon' : 'draw-aoi');
+      if (polygon && pausedPolygon.length) {
+        drawPolygonPoints = pausedPolygon;
+        pausedPolygon = [];
+        renderPolygonPreview();
+        showCaptureHint('mode.polygonVertex', { count: drawPolygonPoints.length });
+      } else {
+        showCaptureHint(polygon ? 'mode.polygonStart' : 'mode.aoiStart');
+      }
       logMsg('log.aoiOn');
     }
-    function toggleDrawAoiMode(polygon = false) {
-      if (polygon) startPolygonAoiMode();
-      else startRectangleAoiMode();
+    function undoAoiPoint() {
+      if (drawPolygonMode) {
+        drawPolygonPoints.pop();
+        renderPolygonPreview();
+        showCaptureHint(drawPolygonPoints.length ? 'mode.polygonVertex' : 'mode.polygonStart', { count: drawPolygonPoints.length });
+      } else if (drawAoiMode) {
+        drawAoiStart = null;
+        clearAoiPreview();
+        showCaptureHint('mode.aoiStart');
+      }
     }
     function updateAoi(aoi, options = { persist: true }) {
       const hadAoi = hasAoi();
       const normalized = normalizeAoi(aoi);
       if (!normalized) return false;
+      pausedPolygon = [];
       STATE.aoi = normalized;
       STATE.bounds = normalized.bounds;
       STATE.aoiShown = true;
@@ -5938,77 +6114,90 @@
       renderLayers();
       setActiveLayer(AOI_LAYER_ID, { reveal: false });
       if (options.persist !== false) persistAoi();
+      syncToolState();
       syncSessionState('aoi');
       return true;
     }
     function updateAoiBounds(bounds) {
       return updateAoi(aoiFromBounds(bounds));
     }
+    const draftShapeStyle = {
+      color: '#0666d5', weight: 2.5, dashArray: '7 5', fillOpacity: 0.12, interactive: false,
+    };
+    function addDraftVertex(point) {
+      L.circleMarker(point, {
+        radius: 5, color: '#fff', fillColor: draftShapeStyle.color, fillOpacity: 1, weight: 2, interactive: false,
+      }).addTo(drawAoiLayer);
+    }
     function handleDrawAoiMove(event) {
       if (!drawAoiMode || !drawAoiStart) return;
       const bounds = boundsFromCorners(drawAoiStart, event.latlng);
       if (!drawAoiPreview) {
-        drawAoiPreview = L.rectangle(bounds, {
-          color: '#16734d',
-          weight: 2,
-          dashArray: '6 5',
-          fill: true,
-          fillColor: '#16734d',
-          fillOpacity: 0.12,
-          interactive: false,
-        }).addTo(drawAoiLayer);
+        drawAoiPreview = L.rectangle(bounds, draftShapeStyle).addTo(drawAoiLayer);
       } else {
         drawAoiPreview.setBounds(bounds);
       }
     }
-    function renderPolygonPreview(nextPoint = null) {
-      if (!drawPolygonMode) return;
+    function renderPolygonPreview() {
       drawAoiLayer.clearLayers();
-      drawPolygonPoints.forEach(point => {
-        L.circleMarker(point, {
-          radius: 4,
-          color: '#16734d',
-          fillColor: '#16734d',
-          fillOpacity: 1,
-          weight: 2,
-          interactive: false,
-        }).addTo(drawAoiLayer);
-      });
-      const previewPoints = nextPoint ? [...drawPolygonPoints, nextPoint] : drawPolygonPoints;
-      if (previewPoints.length >= 2) {
-        L.polyline(previewPoints, { color: '#16734d', weight: 2, dashArray: '6 5', interactive: false }).addTo(drawAoiLayer);
-      }
-      if (previewPoints.length >= 3) {
-        L.polygon(previewPoints, {
-          color: '#16734d',
-          weight: 2,
-          dashArray: '6 5',
-          fill: true,
-          fillColor: '#16734d',
-          fillOpacity: 0.10,
-          interactive: false,
+      drawAoiPreview = null;
+      if (!drawPolygonMode || !drawPolygonPoints.length) return;
+      drawAoiPreview = L.polygon(drawPolygonPoints, draftShapeStyle).addTo(drawAoiLayer);
+      if (drawPolygonPoints.length > 1) {
+        L.polyline(drawPolygonPoints, {
+          color: draftShapeStyle.color, weight: draftShapeStyle.weight, interactive: false,
         }).addTo(drawAoiLayer);
       }
+      drawPolygonPoints.forEach(addDraftVertex);
     }
     function handleDrawPolygonMove(event) {
-      if (!drawPolygonMode) return;
-      renderPolygonPreview(event.latlng);
+      if (!drawPolygonMode || !drawAoiPreview) return;
+      drawAoiPreview.setLatLngs([...drawPolygonPoints, event.latlng]);
     }
     function handleDrawPolygonClick(event) {
       if (!drawPolygonMode) return false;
+      // The second click of a browser double-click isn't another vertex.
+      if (event.originalEvent?.detail > 1 || drawPolygonPoints[drawPolygonPoints.length - 1]?.equals(event.latlng)) return true;
+      if (drawPolygonPoints.length >= 3 && drawPolygonPoints[0].equals(event.latlng)) {
+        finishPolygonAoi();
+        return true;
+      }
       drawPolygonPoints.push(event.latlng);
       renderPolygonPreview();
-      showModeKey('mode.polygonVertex', { count: drawPolygonPoints.length }, true);
+      showCaptureHint('mode.polygonVertex', { count: drawPolygonPoints.length });
+      return true;
+    }
+    function validDrawnRing(points) {
+      // Validate the straight edges the user sees in the map projection.
+      const ring = points.map(point => map.project(point, 18));
+      const turn = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i], b = ring[(i + 1) % ring.length], c = ring[(i + 2) % ring.length];
+        if (!turn(a, b, c) && !L.bounds(a, c).contains(b)) return false;
+        for (let j = i + 2; j < ring.length; j++) {
+          if (i === 0 && j === ring.length - 1) continue;
+          const u = ring[j], v = ring[(j + 1) % ring.length];
+          if (L.bounds(a, b).intersects(L.bounds(u, v)) &&
+              turn(a, b, u) * turn(a, b, v) <= 0 && turn(u, v, a) * turn(u, v, b) <= 0) return false;
+        }
+      }
       return true;
     }
     function finishPolygonAoi() {
       if (!drawPolygonMode) return false;
       if (drawPolygonPoints.length < 3) {
-        showModeKey('mode.polygonTooSmall', {}, true);
+        showCaptureHint('mode.polygonTooSmall');
         return true;
       }
       const coordinates = drawPolygonPoints.map(point => [point.lat, point.lng]);
-      updateAoi({ type: 'polygon', coordinates, coordinateOrder: 'latlng' });
+      if (!validDrawnRing(drawPolygonPoints)) {
+        showCaptureHint('mode.polygonInvalid');
+        return false;
+      }
+      if (!coordinates.every(normalizeLatLngPair) || !updateAoi({ type: 'polygon', coordinates, coordinateOrder: 'latlng' })) {
+        showCaptureHint('mode.aoiInvalid');
+        return false;
+      }
       const bounds = STATE.aoi.bounds;
       stopDrawAoiMode(false);
       showModeKey('mode.aoiDone', {}, false);
@@ -6019,23 +6208,19 @@
       if (!drawAoiMode) return false;
       if (!drawAoiStart) {
         drawAoiStart = event.latlng;
-        L.circleMarker(drawAoiStart, {
-          radius: 4,
-          color: '#16734d',
-          fillColor: '#16734d',
-          fillOpacity: 1,
-          weight: 2,
-          interactive: false,
-        }).addTo(drawAoiLayer);
-        showModeKey('mode.aoiCorner', {}, true);
+        addDraftVertex(drawAoiStart);
+        showCaptureHint('mode.aoiCorner');
         return true;
       }
       const bounds = boundsFromCorners(drawAoiStart, event.latlng);
       if (boundsTooSmall(bounds)) {
-        showModeKey('mode.aoiTooSmall', {}, true);
+        showCaptureHint('mode.aoiTooSmall');
         return true;
       }
-      updateAoiBounds(bounds);
+      if (!updateAoiBounds(bounds)) {
+        showCaptureHint('mode.aoiInvalid');
+        return true;
+      }
       stopDrawAoiMode(false);
       showModeKey('mode.aoiDone', {}, false);
       logMsg('log.aoiDrawn', { bounds: boundsLabel(bounds) });
@@ -6089,7 +6274,6 @@
         if (edge.includes('e') || edge.includes('w')) {
           const rawWidth = edge.includes('w') ? startWidth - dx : startWidth + dx;
           panel.style.width = `${Math.round(clamp(rawWidth, config.minWidth, maxWidth))}px`;
-          panel.style.maxWidth = 'none';
           if (config.anchor === 'right') {
             panel.style.right = `${rightGap}px`;
             panel.style.left = 'auto';
@@ -6100,7 +6284,7 @@
         if (edge.includes('s')) {
           const rawHeight = startHeight + dy;
           panel.style.height = `${Math.round(clamp(rawHeight, config.minHeight, maxHeight))}px`;
-          panel.style.maxHeight = 'none';
+          panel.style.maxHeight = 'var(--drawer-height)';
           panel.style.bottom = 'auto';
         }
       }
@@ -6176,8 +6360,7 @@
       renderLayers();
       setActiveLayer(MEASUREMENTS_LAYER_ID, { reveal: false });
       revealActiveBadge(4200);
-      syncToolState();
-      showModeKey('mode.measureSaved', { distance: row.lengthLabel, count: summary.count, mean: summary.meanLabel }, true);
+      showCaptureHint('mode.measureSaved', { distance: row.lengthLabel, count: summary.count, mean: summary.meanLabel });
       logMsg('log.measureSummary', { count: summary.count, mean: summary.meanLabel });
       syncSessionState('measurement');
       return row;
@@ -6186,16 +6369,15 @@
       if (measurePoints.length) {
         measurePoints.pop();
         renderMeasureDraft();
-        showModeKey('mode.measureUndoDraft', {}, true);
-        syncToolState();
+        showCaptureHint('mode.measureUndoDraft');
         return true;
       }
       if (!Array.isArray(STATE.measurements) || !STATE.measurements.length) {
-        showModeKey('mode.measureUndoEmpty', {}, true);
-        syncToolState();
+        showCaptureHint('mode.measureUndoEmpty');
         return false;
       }
       const row = STATE.measurements.pop();
+      if (!STATE.measurements.length) removeOperationalLayerOrder(MEASUREMENTS_LAYER_ID);
       persistMeasurements();
       renderMeasurements();
       measurementLayerNotice = STATE.measurements.length > 0;
@@ -6206,10 +6388,9 @@
         setActiveLayer(aoiLayerModel()?.id || STATE.layers.find(item => item.shown)?.id || STATE.layers[0]?.id || PRIMARY_BASEMAP_LAYER_ID, { reveal: false });
       }
       const distance = row?.lengthLabel || formatDistance(row?.lengthMeters || 0);
-      showModeKey('mode.measureUndoSaved', { distance }, true);
+      showCaptureHint('mode.measureUndoSaved', { distance });
       logMsg('log.measureUndo', { distance });
-      syncToolState();
-      syncSessionState('measurement-undo');
+      syncSessionState(STATE.measurements.length ? 'measurement-undo' : 'measurements-cleared');
       return true;
     }
     function clearMeasurements() {
@@ -6413,6 +6594,7 @@
     }
 
     async function syncSessionState(reason = 'update') {
+      if (reason === 'aoi-cleared' || reason === 'measurements-cleared') pendingClears.add(reason);
       if (sessionSyncBusy) return false;
       let state;
       try {
@@ -6421,9 +6603,11 @@
         return false;
       }
       const text = JSON.stringify(state);
-      if (text === lastSessionStateText) return true;
-      lastSessionStateText = text;
-      state.sessionReason = reason;
+      if (state.aoi) pendingClears.delete('aoi-cleared');
+      if (state.measurements.length) pendingClears.delete('measurements-cleared');
+      const clear = pendingClears.values().next().value;
+      if (!clear && text === lastSessionStateText) return true;
+      state.sessionReason = clear || reason;
       state.sessionUpdatedAt = new Date().toISOString();
       sessionSyncBusy = true;
       try {
@@ -6432,12 +6616,15 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ state }),
         });
-        return response.ok;
+        if (!response.ok) return false;
+        lastSessionStateText = text;
+        if (clear) pendingClears.delete(clear);
       } catch {
         return false;
       } finally {
         sessionSyncBusy = false;
       }
+      return pendingClears.size ? syncSessionState() : true;
     }
     async function executeSessionAction(action) {
       const type = String(action?.type || action?.action || '').toLowerCase();
@@ -6635,6 +6822,9 @@
     function setBasemap(nextBasemap) {
       const nextMeta = BASEMAPS.find(item => item.id === nextBasemap);
       if (!nextMeta) return false;
+      if (isCartoBasemap(nextMeta) && !cartoKey) {
+        return requestCartoKey(() => { if (setBasemap(nextBasemap)) closeFloatingPanels(true); });
+      }
       if (isTiandituBasemap(nextMeta) && !tiandituToken) return requestTiandituToken();
       const nextLayer = basemapLayers.get(nextBasemap);
       if (!nextLayer) return false;
@@ -6665,23 +6855,9 @@
       syncSessionState('basemap-changed');
       return true;
     }
-    function toggleBasemapPanel() {
-      const panel = document.querySelector('.basemap-panel');
-      const shouldOpen = !panel.classList.contains('open');
-      quotaFocus = false;
-      document.querySelector('.data-panel').classList.remove('open');
-      document.querySelector('.upload-panel').classList.remove('open');
-      document.querySelector('.layers-panel').classList.remove('open');
-      document.querySelector('.right').classList.remove('open');
-      document.querySelector('.bottom').classList.remove('open');
-      panel.classList.toggle('open', shouldOpen);
-      renderBasemapChoices();
-      syncToolState();
-    }
-    $('basemap-btn').addEventListener('click', toggleBasemapPanel);
-    $('basemap-close-btn').addEventListener('click', () => {
-      document.querySelector('.basemap-panel').classList.remove('open');
-      syncToolState();
+    $('carto-form').addEventListener('submit', applyCartoKey);
+    $('carto-auth').addEventListener('toggle', () => {
+      if (!$('carto-auth').open) closeCartoForm();
     });
     $('basemap-add-btn').addEventListener('click', () => openBasemapEditor());
     $('tianditu-auth-toggle').addEventListener('click', () => {
@@ -6710,47 +6886,53 @@
       saveBasemapForm();
     });
     function toggleMeasureMode() {
-      measureMode = !measureMode;
-      measurePoints = [];
-      measureDraftLayer.clearLayers();
-      if (measureMode) {
-        stopDrawAoiMode(false);
-        document.querySelector('.data-panel').classList.remove('open');
-        document.querySelector('.upload-panel').classList.remove('open');
-        document.querySelector('.layers-panel').classList.remove('open');
-        document.querySelector('.right').classList.remove('open');
-        document.querySelector('.bottom').classList.remove('open');
-        document.querySelector('.basemap-panel').classList.remove('open');
-      }
-      syncToolState();
-      showModeKey(measureMode ? 'mode.measureStart' : 'mode.measureOff', {}, measureMode);
-      logMsg(measureMode ? 'log.measureOn' : 'log.measureOff');
+      if (measureMode) return exitCapture();
+      exitCapture(false);
+      closeFloatingPanels();
+      if (basemapSourceOpen) setBasemapSourceOpen(false);
+      $('mode-chip').classList.remove('show');
+      measureMode = true;
+      showCaptureHint('mode.measureStart');
+      logMsg('log.measureOn');
     }
     function handleMeasureClick(event) {
+      if (event.originalEvent?.detail > 1) return true;
+      if (measurePoints[0]?.equals(event.latlng)) {
+        showCaptureHint('mode.measureSame');
+        return true;
+      }
       measurePoints.push(event.latlng);
       renderMeasureDraft();
       if (measurePoints.length === 1) {
-        showModeKey('mode.measureEndpoint', {}, true);
-        syncToolState();
+        showCaptureHint('mode.measureEndpoint');
         return true;
       }
       const [start, end] = measurePoints;
+      measurePoints = [];
       const row = saveMeasurement(start, end);
       measureDraftLayer.clearLayers();
       logMsg('log.measured', { distance: row.lengthLabel });
-      measurePoints = [];
-      syncToolState();
       return true;
     }
-    $('draw-aoi-btn').addEventListener('click', event => toggleDrawAoiMode(event.shiftKey));
+    $('draw-aoi-btn').addEventListener('click', event => {
+      if ((drawAoiMode || drawPolygonMode) && !event.shiftKey) exitCapture();
+      else startDrawing(event.shiftKey || pausedPolygon.length > 0);
+    });
+    $('rect-btn').addEventListener('click', () => startDrawing(false));
+    $('polygon-btn').addEventListener('click', () => startDrawing(true));
+    $('aoi-undo-btn').addEventListener('click', undoAoiPoint);
+    $('aoi-finish-btn').addEventListener('click', finishPolygonAoi);
+    $('capture-exit-btn').addEventListener('click', () => exitCapture());
     $('measure-btn').addEventListener('click', toggleMeasureMode);
     $('measure-undo-btn').addEventListener('click', undoLastMeasurement);
     async function copyProjectState() {
       const text = JSON.stringify(buildProjectState(), null, 2);
       try {
         await navigator.clipboard.writeText(text);
+        showModeKey('log.copied');
         logMsg('log.copied');
       } catch {
+        showModeKey('log.clipboardUnavailable');
         logMsg('log.clipboardUnavailable');
       }
     }
@@ -6762,84 +6944,27 @@
       a.download = 'easygee-project.json';
       a.click();
       URL.revokeObjectURL(url);
+      showModeKey('log.downloaded');
       logMsg('log.downloaded');
     }
     $('copy-btn').addEventListener('click', copyProjectState);
     $('download-btn').addEventListener('click', downloadProjectState);
-    function togglePanel(which) {
-      const data = document.querySelector('.data-panel');
-      const upload = document.querySelector('.upload-panel');
-      const layers = document.querySelector('.layers-panel');
-      const right = document.querySelector('.right');
-      const bottom = document.querySelector('.bottom');
-      const basemap = document.querySelector('.basemap-panel');
-      quotaFocus = false;
-      basemap.classList.remove('open');
-      if (which === 'data') {
-        data.classList.toggle('open');
-        upload.classList.remove('open');
-        layers.classList.remove('open');
-        right.classList.remove('open');
-        bottom.classList.remove('open');
-      } else if (which === 'upload') {
-        upload.classList.toggle('open');
-        data.classList.remove('open');
-        layers.classList.remove('open');
-        right.classList.remove('open');
-        bottom.classList.remove('open');
-        renderUploads();
-      } else if (which === 'layers') {
-        const opening = !layers.classList.contains('open');
-        layers.classList.toggle('open', opening);
-        if (opening) measurementLayerNotice = false;
-        data.classList.remove('open');
-        upload.classList.remove('open');
-        right.classList.remove('open');
-        bottom.classList.remove('open');
-      } else if (which === 'right') {
-        right.classList.toggle('open');
-        data.classList.remove('open');
-        upload.classList.remove('open');
-        layers.classList.remove('open');
-        bottom.classList.remove('open');
-      }
-      syncToolState();
+    for (const [name, id] of Object.entries(toolPanels)) {
+      const panel = document.querySelector('.' + name);
+      panel.id = 'drawer-' + name;
+      $(id).setAttribute('aria-controls', panel.id);
+      $(id).addEventListener('click', event => {
+        if (currentPanel() === name) return closeFloatingPanels(true);
+        openPanel(name);
+        if (!event.detail) panel.querySelector('input:not([hidden]), [data-close-panel]')?.focus();
+      });
     }
-    function showQuotaStatus() {
-      const bottom = document.querySelector('.bottom');
-      if (quotaFocus && bottom.classList.contains('open')) {
-        quotaFocus = false;
-        bottom.classList.remove('open');
-        $('mode-chip').classList.remove('show');
-        syncToolState();
-        return;
-      }
-      quotaFocus = true;
-      document.querySelector('.data-panel').classList.remove('open');
-      document.querySelector('.upload-panel').classList.remove('open');
-      document.querySelector('.layers-panel').classList.remove('open');
-      document.querySelector('.right').classList.remove('open');
-      document.querySelector('.basemap-panel').classList.remove('open');
-      bottom.classList.add('open');
-      $('mode-chip').classList.remove('show');
-      syncToolState();
-      logMsg('log.quotaOpened');
-    }
-    $('data-btn').addEventListener('click', () => togglePanel('data'));
-    $('upload-btn').addEventListener('click', () => togglePanel('upload'));
-    $('upload-close-btn').addEventListener('click', () => {
-      document.querySelector('.upload-panel').classList.remove('open');
-      syncToolState();
-    });
     $('upload-file-input').addEventListener('change', () => {
       $('upload-status').textContent = '';
       $('upload-status').classList.remove('error');
       renderUploads();
     });
     $('upload-submit-btn').addEventListener('click', uploadSelectedFiles);
-    $('layers-btn').addEventListener('click', () => togglePanel('layers'));
-    $('inspector-btn').addEventListener('click', () => togglePanel('right'));
-    $('quota-btn').addEventListener('click', showQuotaStatus);
     $('drive-btn').addEventListener('click', openDriveTarget);
     $('lang-btn').addEventListener('click', () => setLanguage(currentLang === 'zh' ? 'en' : 'zh'));
     $('active-layer-badge').addEventListener('click', () => {
@@ -6852,13 +6977,11 @@
       setBasemapSourceOpen(false);
     });
     document.querySelectorAll('[data-close-panel]').forEach(button => {
-      button.addEventListener('click', () => {
-        document.querySelector(`.${button.dataset.closePanel}`).classList.remove('open');
-        syncToolState();
-      });
+      button.addEventListener('click', () => closeFloatingPanels(true));
     });
     document.addEventListener('keydown', event => {
-      if (event.key === 'Enter' && drawPolygonMode) {
+      if (event.defaultPrevented || event.isComposing) return;
+      if (event.key === 'Enter' && drawPolygonMode && !event.target.closest('input, textarea, select, button, a, [contenteditable], [role="button"]')) {
         event.preventDefault();
         finishPolygonAoi();
         return;
@@ -6866,20 +6989,22 @@
       if (event.key !== 'Escape') return;
       if (basemapSourceOpen) {
         setBasemapSourceOpen(false);
-        return;
+        $('active-layer-badge').focus({ preventScroll: true });
+      } else if (currentPanel() === 'data-panel' && $('dataset-detail').classList.contains('open')) {
+        closeDatasetDetail(true);
+      } else if (currentPanel() === 'basemap-panel' && $('carto-auth').open) {
+        closeCartoForm();
+        $('carto-auth').querySelector('summary').focus();
+      } else if (currentPanel() === 'basemap-panel' && !$('basemap-editor').hidden) {
+        closeBasemapEditor();
+        $('basemap-add-btn').focus({ preventScroll: true });
+      } else if (currentPanel() === 'layers-panel' && document.querySelector('.layer-clear')) {
+        dismissLayerClear(true);
+      } else if (currentPanel()) {
+        closeFloatingPanels(true);
+      } else {
+        exitCapture();
       }
-      if (drawAoiMode || drawPolygonMode) {
-        stopDrawAoiMode(true);
-        return;
-      }
-      quotaFocus = false;
-      document.querySelector('.data-panel').classList.remove('open');
-      document.querySelector('.upload-panel').classList.remove('open');
-      document.querySelector('.layers-panel').classList.remove('open');
-      document.querySelector('.right').classList.remove('open');
-      document.querySelector('.bottom').classList.remove('open');
-      document.querySelector('.basemap-panel').classList.remove('open');
-      syncToolState();
     });
 
     map.on('mousemove', event => {
@@ -6887,6 +7012,10 @@
       handleDrawPolygonMove(event);
     });
     map.on('click', event => {
+      if ((drawPolygonMode || drawAoiMode) && !normalizeLatLngPair([event.latlng.lat, event.latlng.lng])) {
+        showCaptureHint('mode.aoiInvalid');
+        return;
+      }
       if (drawPolygonMode && handleDrawPolygonClick(event)) return;
       if (drawAoiMode && handleDrawAoiClick(event)) return;
       if (measureMode && handleMeasureClick(event)) return;
@@ -6913,8 +7042,8 @@
       clearAoi: () => {
         return clearAoi();
       },
-      startRectangleAoi: () => startRectangleAoiMode(),
-      startPolygonAoi: () => startPolygonAoiMode(),
+      startRectangleAoi: () => startDrawing(false),
+      startPolygonAoi: () => startDrawing(true),
       getMeasurements: () => STATE.measurements.map(item => ({ ...item })),
       getMeasurementSummary: () => measurementSummary(),
       clearMeasurements: () => clearMeasurements(),
@@ -6922,7 +7051,7 @@
       addTask: task => addTask(task),
       getUploads: () => (STATE.uploads || []).map(item => normalizeUploadRecord(item)).filter(Boolean),
       getUploadCapabilities: () => ({ ...UPLOAD_CAPABILITIES }),
-      openUploadPanel: () => togglePanel('upload'),
+      openUploadPanel: () => openPanel('upload-panel'),
       removeUpload: id => removeUpload(id),
       getDriveUrl: () => driveTargetUrl(),
       openDrive: () => openDriveTarget(),
@@ -6970,6 +7099,11 @@
       }, 180);
     });
     window.addEventListener('resize', () => {
+      if (window.innerWidth <= 760) {
+        document.querySelectorAll('.resizable-panel').forEach(panel => {
+          for (const key of ['width', 'height', 'maxHeight', 'left', 'right', 'bottom']) panel.style[key] = '';
+        });
+      }
       map.invalidateSize(true);
       updateScaleLine();
     });

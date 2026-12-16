@@ -20,7 +20,7 @@ __EASYGEE_SHELL_CSS__
       </button>
     </header>
 
-    <section class="basemap-source-card" id="basemap-source-card" aria-hidden="true" aria-labelledby="basemap-source-heading">
+    <section class="basemap-source-card" id="basemap-source-card" inert aria-hidden="true" aria-labelledby="basemap-source-heading">
       <div class="basemap-source-head">
         <div class="basemap-source-kicker" id="basemap-source-heading" data-i18n="source.title">Basemap source</div>
         <button class="icon-btn panel-close" id="basemap-source-close" type="button" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button>
@@ -49,7 +49,7 @@ __EASYGEE_SHELL_CSS__
       <button class="icon-btn" id="upload-btn" title="Import file" aria-label="Import file" data-i18n-title="tool.upload">__EASYGEE_ICON_UPLOAD__</button>
       <button class="icon-btn" id="layers-btn" title="Layers" aria-label="Layers" data-i18n-title="tool.layers">__EASYGEE_ICON_LAYERS__</button>
       <button class="icon-btn" id="inspector-btn" title="Inspector" aria-label="Inspector" data-i18n-title="tool.inspector">__EASYGEE_ICON_INSPECT__</button>
-      <button class="icon-btn" id="draw-aoi-btn" title="Draw AOI" aria-label="Draw AOI" data-i18n-title="tool.drawAoi">__EASYGEE_ICON_DRAW_AOI__</button>
+      <button class="icon-btn" id="draw-aoi-btn" aria-pressed="false" title="Draw AOI" aria-label="Draw AOI" data-i18n-title="tool.drawAoi">__EASYGEE_ICON_DRAW_AOI__</button>
       <button class="icon-btn" id="measure-btn" title="Measure distance" aria-label="Measure distance" aria-pressed="false" data-i18n-title="tool.measure">__EASYGEE_ICON_MEASURE__</button>
       <div class="rail-break" aria-hidden="true"></div>
       <button class="icon-btn" id="basemap-btn" title="Basemap" aria-label="Basemap" data-i18n-title="tool.basemap">__EASYGEE_ICON_BASEMAP__</button>
@@ -58,14 +58,12 @@ __EASYGEE_SHELL_CSS__
       <div class="rail-break" aria-hidden="true"></div>
       <button class="icon-btn" id="home-btn" title="Zoom to AOI" aria-label="Zoom to AOI" data-i18n-title="tool.home">__EASYGEE_ICON_HOME__</button>
       <button class="icon-btn" id="lang-btn" title="Switch language" aria-label="Switch language" data-i18n-title="tool.lang">__EASYGEE_ICON_LANGUAGE__<span class="lang-code" id="lang-code">中</span></button>
-      <button class="icon-btn wide-only" id="copy-btn" title="Copy project state" aria-label="Copy project state" data-i18n-title="action.copyTitle">C</button>
-      <button class="icon-btn wide-only" id="download-btn" title="Download project JSON" aria-label="Download project JSON" data-i18n-title="action.jsonTitle">D</button>
     </nav>
 
     <aside class="upload-panel" aria-label="Import file">
       <div class="panel-head">
         <div class="upload-title" data-i18n="upload.title">Import File</div>
-        <button class="icon-btn panel-close" id="upload-close-btn" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button>
+        <button class="icon-btn panel-close" id="upload-close-btn" data-close-panel="upload-panel" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button>
       </div>
       <div class="upload-body">
         <div class="upload-field-label" data-i18n="upload.sourceProjection">Source Projection</div>
@@ -125,13 +123,26 @@ __EASYGEE_SHELL_CSS__
           <div class="panel-title" data-i18n="panel.basemap">Basemap</div>
           <div class="panel-subtitle" id="basemap-current"></div>
         </div>
-        <button class="icon-btn panel-close mobile-only" id="basemap-close-btn" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button>
+        <button class="icon-btn panel-close mobile-only" id="basemap-close-btn" data-close-panel="basemap-panel" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button>
       </div>
       <div class="basemap-body">
         <div class="basemap-toolbar">
           <button class="basemap-add" id="basemap-add-btn" type="button">__EASYGEE_ICON_ADD__<span data-i18n="basemap.addCustom">Add custom basemap</span></button>
           <span class="basemap-custom-count" id="basemap-custom-count"></span>
         </div>
+        <details class="basemap-provider-auth" id="carto-auth">
+          <summary class="basemap-provider-auth-toggle">
+            <span data-i18n="basemap.cartoAccess">CARTO basemap key</span>
+            <span class="basemap-provider-auth-state" id="carto-state"></span>
+          </summary>
+          <form class="basemap-provider-auth-body" id="carto-form">
+            <div class="basemap-provider-auth-row">
+              <input class="basemap-input code" id="carto-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" aria-label="CARTO API key" placeholder="CARTO API key" required>
+              <button class="basemap-form-button primary" type="submit" data-i18n="basemap.tiandituKeyApply">Apply</button>
+            </div>
+            <div class="basemap-provider-auth-help"><span data-i18n="basemap.cartoHelp">Used until this page is reloaded.</span> <a href="https://carto.com/basemaps/apikey/" target="_blank" rel="noopener noreferrer" data-i18n="basemap.tiandituKeyLink">Get a key</a></div>
+          </form>
+        </details>
         <section class="basemap-provider-auth" id="tianditu-auth">
           <button class="basemap-provider-auth-toggle" id="tianditu-auth-toggle" type="button" aria-expanded="false" aria-controls="tianditu-auth-body"><span class="basemap-provider-auth-title"><span class="basemap-provider-auth-mark" aria-hidden="true">TK</span><span data-i18n="basemap.tiandituKey">Tianditu access key</span></span><span class="basemap-provider-auth-state" id="tianditu-auth-state"></span></button>
           <div class="basemap-provider-auth-body" id="tianditu-auth-body" hidden>
@@ -203,10 +214,26 @@ __EASYGEE_SHELL_CSS__
 
     <main class="map-wrap">
       <div id="map"></div>
-      <div class="mode-chip" id="mode-chip"></div>
-      <button class="measure-undo-btn" id="measure-undo-btn" type="button" hidden disabled title="Undo last step" aria-label="Undo last step" data-i18n-title="tool.measureUndo">__EASYGEE_ICON_UNDO__<span data-i18n="tool.measureUndo">Undo last step</span></button>
+      <div class="map-credits" id="map-credits" hidden>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+        <a id="carto-credit" target="_blank" rel="noopener noreferrer" href="https://carto.com/attributions" hidden>© CARTO</a>
+      </div>
       <div class="simple-scale" id="simple-scale"><div class="scale-label" id="scale-label"></div><div class="scale-track" id="scale-track"></div></div>
     </main>
+    <div class="map-feedback">
+      <div id="capture-tools" hidden>
+        <div class="capture-actions">
+          <button id="rect-btn" type="button" data-i18n="tool.rectangle">Rectangle</button>
+          <button id="polygon-btn" type="button" data-i18n="tool.polygon">Polygon</button>
+          <button id="aoi-undo-btn" type="button" data-i18n="tool.undoPoint">Undo point</button>
+          <button id="aoi-finish-btn" type="button" class="primary" data-i18n="tool.finish">Finish</button>
+          <button id="measure-undo-btn" type="button" hidden disabled>__EASYGEE_ICON_UNDO__<span data-i18n="tool.measureUndo">Undo last step</span></button>
+          <button id="capture-exit-btn" type="button"></button>
+        </div>
+        <div id="capture-hint" role="status"></div>
+      </div>
+      <div class="mode-chip" id="mode-chip" role="status"></div>
+    </div>
 
     <aside class="panel right">
       <div class="panel-head"><div class="panel-title" data-i18n="panel.inspector">Inspector</div><span class="tag" id="click-state">idle</span><button class="icon-btn panel-close mobile-only" data-close-panel="right" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button></div>
@@ -237,6 +264,13 @@ __EASYGEE_SHELL_CSS__
           <h2 data-i18n="card.tasks">Tasks</h2>
           <div class="task-list" id="task-list"></div>
         </section>
+        <section class="right-card">
+          <h2 data-i18n="card.projectState">Project state</h2>
+          <div class="project-actions">
+            <button class="dataset-detail-command" id="copy-btn" type="button" data-i18n="action.copyTitle">Copy project state</button>
+            <button class="dataset-detail-command" id="download-btn" type="button" data-i18n="action.jsonTitle">Download project JSON</button>
+          </div>
+        </section>
       </div>
     </aside>
 
@@ -249,6 +283,7 @@ __EASYGEE_SHELL_CSS__
             <div class="quota-tier" id="quota-tier"></div>
           </div>
           <a class="quota-link-mini" id="quota-link" target="_blank" rel="noreferrer" data-i18n="link.quota">Console</a>
+          <button class="icon-btn panel-close" data-close-panel="bottom" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button>
         </div>
         <div class="quota-stat-grid">
           <div class="quota-stat"><span data-i18n="quota.items">Quota items</span><strong id="quota-count">0</strong></div>

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Map Console
+
+- Keep separate floating buttons and add contextual drawing controls,
+  a compact inspector, accessible drawers and project JSON actions.
+- Avoid stray measurement lines during inspection. Resume a paused polygon,
+  undo vertices and confirm clearing an AOI or a set of measurements.
+- Preserve catalog position on favorite changes, retry failed previews and
+  open existing layers without changing other recipes' visibility.
+- Prompt for a page-only CARTO key before switching away from a usable map.
+
 ### Reliability
 
 - The Codex installer stages tracked files for linked skill directories.
@@ -51,10 +61,10 @@
   the easygee skill instead of being registered as separate skills.
 - The nested GeoAI entry is `geoai-with-python/README.md`, so the plugin
   registers only the top-level EasyGEE, Partner Tier and multimodal vector skills.
-- Both plugin manifests use version `0.5.1` so existing installations
+- Both plugin manifests use version `0.5.2` so existing installations
   receive the updated bundle through native host updates.
 - Map Console HTML, CSS, and JavaScript moved from `create_map_console.py`
-  into `skills/easygee/assets/map-console/`; generated pages are unchanged.
+  into `skills/easygee/assets/map-console/`.
 
 ### Removed
 
