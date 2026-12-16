@@ -72,20 +72,15 @@ S2_NDVI_DERIVED_IDS = {"EASYGEE/S2_NDVI", "easygee:s2-ndvi", "s2-ndvi", "ndvi"}
 SKILL_DIR = Path(__file__).resolve().parents[1]
 ASSETS_DIR = SKILL_DIR / "assets"
 EASYGEE_LOGO = ASSETS_DIR / "easygee-logo-square-simple-256.png"
-NONCOMMERCIAL_TIER_LIMITS = {
-    540_000: ("Community", "Community（非商业）", "Community (noncommercial)"),
-    3_600_000: ("Contributor", "Contributor（非商业）", "Contributor (noncommercial)"),
-    360_000_000: ("Partner", "Partner（非商业）", "Partner (noncommercial)"),
-}
 QUOTA_LABELS = {
     "Average concurrent batch tasks": ("平均批任务", "Average concurrent batch tasks"),
     "BigQuery slot-time per day in seconds (consumed on Earth Engine)": (
-        "BigQuery 槽时",
-        "BigQuery slot-time per day in seconds (consumed on Earth Engine)",
+        "BigQuery 每日槽时",
+        "Daily BigQuery slot time",
     ),
     "BigQuery raster function slot-time per day": (
-        "BigQuery 槽时",
-        "BigQuery raster function slot-time per day",
+        "BigQuery 每日槽时",
+        "Daily BigQuery slot time",
     ),
     "EECU-seconds per day": ("每日 EECU", "Daily EECU"),
     "Earth Engine compute time (EECU-time) per day": (
@@ -1901,12 +1896,6 @@ def is_user_read_quota(quota: dict[str, Any]) -> bool:
     )
 
 
-def quota_allows_inferred_zero(quota: dict[str, Any]) -> bool:
-    metric = str(quota.get("metric") or "").lower()
-    quota_name = str(quota.get("quota") or quota.get("name") or "").lower()
-    return "bigquery_slot_usage_time" in metric or "bigquery slot" in quota_name
-
-
 def quota_usage_unit(quota: dict[str, Any]) -> str | None:
     unit = str(quota.get("unit") or "").strip()
     metric = str(quota.get("metric") or "").lower()
@@ -1919,84 +1908,6 @@ def quota_usage_unit(quota: dict[str, Any]) -> str | None:
 def quota_limit_unit(quota: dict[str, Any]) -> str:
     unit = str(quota.get("unit") or "").strip()
     return "" if unit == "-" else unit
-
-
-def infer_noncommercial_tier(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
-    for row in rows:
-        quota_name = str(row.get("quota") or row.get("name") or "").lower()
-        if row.get("metric") != MONTHLY_EECU_METRIC and not all(
-            term in quota_name for term in ("noncommercial", "eecu", "month")
-        ):
-            continue
-        limit = parse_float(row.get("value"))
-        if limit is None:
-            continue
-        rounded = int(round(limit))
-        for known_limit, (name, name_zh, name_en) in NONCOMMERCIAL_TIER_LIMITS.items():
-            if abs(rounded - known_limit) <= max(1, known_limit * 0.001):
-                return {
-                    "name": name,
-                    "nameZh": name_zh,
-                    "nameEn": name_en,
-                    "kind": "noncommercial",
-                    "source": "monthly_eecu_system_limit",
-                    "limit": compact_value(row.get("value"), row.get("unit")),
-                    "inferred": True,
-                }
-        return {
-            "name": "Custom / Unknown",
-            "nameZh": "自定义（非商业）",
-            "nameEn": "Custom (noncommercial)",
-            "kind": "noncommercial",
-            "source": "monthly_eecu_system_limit",
-            "limit": compact_value(row.get("value"), row.get("unit")),
-            "inferred": True,
-        }
-    return None
-
-
-def infer_commercial_tier(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """Best-effort usage tier inference from quota-like commercial plan limits."""
-
-    by_name = {str(row.get("quota") or row.get("name") or "").lower(): row for row in rows}
-
-    def find_value(*needles: str) -> float | None:
-        for name, row in by_name.items():
-            if all(needle in name for needle in needles):
-                return parse_float(row.get("value"))
-        return None
-
-    storage_gb = find_value("asset", "storage")
-    high_volume = find_value("high-volume", "concurrent")
-    batch_tasks = find_value("batch", "tasks")
-    if storage_gb is not None and storage_gb >= 1000:
-        return {
-            "name": "Professional",
-            "nameZh": "Professional（商业）",
-            "nameEn": "Professional (commercial)",
-            "kind": "commercial",
-            "source": "storage_or_high_volume_quota",
-            "inferred": True,
-        }
-    if high_volume is not None and high_volume >= 100:
-        return {
-            "name": "Professional",
-            "nameZh": "Professional（商业）",
-            "nameEn": "Professional (commercial)",
-            "kind": "commercial",
-            "source": "high_volume_quota",
-            "inferred": True,
-        }
-    if batch_tasks is not None and batch_tasks >= 8:
-        return {
-            "name": "Basic",
-            "nameZh": "Basic（商业）",
-            "nameEn": "Basic (commercial)",
-            "kind": "commercial",
-            "source": "batch_task_quota",
-            "inferred": True,
-        }
-    return None
 
 
 def usage_matches_quota(quota: dict[str, Any], usage_rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -2013,8 +1924,9 @@ def usage_matches_quota(quota: dict[str, Any], usage_rows: list[dict[str, Any]])
             ):
                 matches.append(usage)
         return matches
-    if metric == MONTHLY_EECU_METRIC:
-        # Rate deltas and daily samples do not measure the monthly allocation.
+    if metric in (MONTHLY_EECU_METRIC, "earthengine.googleapis.com/daily_eecu_usage_time",
+                  "earthengine.googleapis.com/bigquery_slot_usage_time"):
+        # A single rate delta is not the amount used for a day or a month.
         return [usage for usage in usage_rows
                 if usage.get("quota_metric") == metric and usage.get("metric_type") == "usage"]
     for usage in usage_rows:
@@ -2075,10 +1987,10 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
     source = report_json.get("live_source") or "official Earth Engine default"
     usage_source = report_json.get("usage_source")
     usage_rows = report_json.get("usage_rows") or []
-    source_is_default = "default" in str(source).lower()
-    tier = None
-    if not source_is_default:
-        tier = infer_noncommercial_tier(source_rows) or infer_commercial_tier(source_rows)
+    band = report_json.get("monthly_quota_band")
+    # A quota band describes the measured allocation. The project owner can
+    # check the selected tier and application status in Earth Engine Manage Tier.
+    tier = {"name": band, "kind": "noncommercial", "source": "monthly_eecu_limit"} if band else None
     rows: list[dict[str, Any]] = []
     preferred_terms = ("eecu", "batch", "asset", "request", "slot")
     ordered_rows = sorted(
@@ -2093,13 +2005,13 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
         row_name = row.get("quota") or row.get("name") or "quota"
         name_zh, name_en = quota_label_pair(str(row_name))
         usage = usage_for_quota(row, usage_rows)
+        if row.get("metric") == MONTHLY_EECU_METRIC and (
+            report_json.get("monthly_eecu_limit_hours") is None or report_json.get("monthly_eecu_usage_hours") is None
+        ):
+            usage = None
         unlimited_limit = is_unlimited_quota_value(row.get("value"))
         limit_number = parse_float(row.get("value"))
         used_number = parse_float(usage.get("value") if usage else None)
-        inferred_zero_usage = False
-        if usage_source and usage is None and limit_number is not None and quota_allows_inferred_zero(row):
-            used_number = 0.0
-            inferred_zero_usage = True
         percent = None
         remaining = "N/A"
         status = "unknown"
@@ -2107,9 +2019,7 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
         usage_known = used_number is not None
         if not usage:
             note = (
-                "No usage time series in the selected Monitoring window; displayed as zero."
-                if inferred_zero_usage
-                else "Usage time series is not provided for this quota dimension."
+                "Usage time series is not provided for this quota dimension."
                 if usage_source
                 else "Usage requires Cloud Monitoring."
             )
@@ -2129,10 +2039,7 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
                 "nameEn": name_en,
                 "metric": row.get("metric") or "",
                 "limit": compact_value(row.get("value"), row.get("unit")),
-                "used": compact_value(
-                    "0" if inferred_zero_usage else (usage.get("value") if usage else None),
-                    usage_unit if (inferred_zero_usage or usage) else None,
-                ),
+                "used": compact_value(usage.get("value"), usage_unit) if usage else "N/A",
                 "remaining": remaining,
                 "unit": row.get("unit") or "",
                 "status": status,
@@ -2141,13 +2048,12 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
                 "percent": percent,
                 "unlimited": unlimited_limit,
                 "usageKnown": usage_known,
-                "inferredZeroUsage": inferred_zero_usage,
             }
         )
     status = "default-only"
     indicator = "warn"
     if report_json.get("live_source") and usage_source and any(
-        item["percent"] is not None and not item["inferredZeroUsage"] for item in rows
+        item["percent"] is not None for item in rows
     ):
         status = "live-with-usage"
         indicator = "warn" if any(item.get("status") == "warn" for item in rows) else "ok"
@@ -2166,6 +2072,10 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
         "warnings": report_warnings_for_console(report_json),
         "tier": tier,
         "monthlyEecuLimitHours": report_json.get("monthly_eecu_limit_hours"),
+        "monthlyEecuUsageHours": report_json.get("monthly_eecu_usage_hours"),
+        "monthlyEecuUsageAsOf": report_json.get("monthly_eecu_usage_as_of"),
+        "monthlyEecuCompletedHours": report_json.get("monthly_eecu_completed_hours"),
+        "monthlyEecuCompletedThrough": report_json.get("monthly_eecu_completed_through"),
         "rows": rows,
     }
 
@@ -2541,7 +2451,6 @@ def svg_icon(name: str) -> str:
         "overlay-add": '<svg class="lucide lucide-copy-plus" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><path d="M15 12v6M12 15h6"/></svg>',
         "info": '<svg class="lucide lucide-info" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
         "favorite": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2 7.5 14 3 9.6l6.2-.9L12 3Z"/></svg>',
-        "external": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7H5v12h12v-3"/><path d="M11 5h8v8"/><path d="m10 14 9-9"/></svg>',
         "inspect": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
         "draw-aoi": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="12" height="10" rx="1.5"/><path d="M14 19h3l4-4-3-3-4 4v3Z"/><path d="m17 13 3 3"/></svg>',
         "measure": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 13-13 3 3L7 20l-3-3Z"/><path d="m14 6 2 2M11 9l2 2M8 12l2 2"/></svg>',

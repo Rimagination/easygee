@@ -23,12 +23,15 @@ import urllib.request
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import easygee_project
 
 
 DEFAULT_SERVICE = "earthengine.googleapis.com"
 MONTHLY_EECU_METRIC = DEFAULT_SERVICE + "/monthly_eecu_usage_time"
+COMPLETED_EECU_METRIC = DEFAULT_SERVICE + "/project/cpu/usage_time"
+ALLOCATION_USAGE = "serviceruntime.googleapis.com/quota/allocation/usage"
 CONSOLE_URL = "https://console.cloud.google.com/iam-admin/quotas"
 CLOUD_QUOTAS_ENDPOINT = "https://cloudquotas.googleapis.com/v1"
 MONITORING_ENDPOINT = "https://monitoring.googleapis.com/v3"
@@ -494,20 +497,105 @@ def latest_point_value(point: dict[str, Any]) -> str:
     return normalize_value(value)
 
 
+def pacific_month_start(now: dt.datetime) -> dt.datetime:
+    """Earth Engine resets the project allocation at midnight Pacific on the first."""
+    try:
+        pacific = ZoneInfo("America/Los_Angeles")
+    except ZoneInfoNotFoundError:
+        # Windows without IANA data. Under current US rules the first midnight
+        # of April through November is PDT, including a November 1 transition.
+        utc = now.astimezone(dt.timezone.utc)
+        first = utc.replace(day=1, minute=0, second=0, microsecond=0)
+        first = first.replace(hour=7 if 4 <= first.month <= 11 else 8)
+        if first > utc:
+            first = (first - dt.timedelta(days=1)).replace(day=1)
+            first = first.replace(hour=7 if 4 <= first.month <= 11 else 8)
+        return first
+    first = now.astimezone(pacific).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return first.astimezone(dt.timezone.utc)
+
+
+def monthly_usage_row(endpoint: str, token: str, project: str, end: dt.datetime, *, completed: bool) -> UsageRow | None:
+    start = pacific_month_start(end)
+    params = {"interval.startTime": start.isoformat(), "interval.endTime": end.isoformat()}
+    if completed:
+        # One month-to-date DELTA sum across compute types, clients and tags.
+        # Do not combine completed requests with in-progress CPU or the gauge.
+        seconds = int((end - start).total_seconds())
+        if seconds < 60:
+            return None
+        params.update({
+            "filter": f'project={json.dumps(project)} metric.type="{COMPLETED_EECU_METRIC}" '
+                      'resource.type="earthengine.googleapis.com/Project"',
+            "aggregation.alignmentPeriod": f"{seconds}s",
+            "aggregation.perSeriesAligner": "ALIGN_SUM",
+            "aggregation.crossSeriesReducer": "REDUCE_SUM",
+        })
+    else:
+        # These labels identify one global GAUGE. Monitoring orders its points
+        # newest first. Reading a single point avoids downloading a month of repeats.
+        params.update({
+            "filter": f'project={json.dumps(project)} metric.type="{ALLOCATION_USAGE}" resource.type="consumer_quota" '
+                      f'resource.label.service="{DEFAULT_SERVICE}" resource.label.location="global" '
+                      f'metric.label.quota_metric="{MONTHLY_EECU_METRIC}"',
+            "pageSize": "1",
+        })
+    data = fetch_json(endpoint + "?" + urllib.parse.urlencode(params), token)
+    series = data.get("timeSeries", [])
+    if data.get("executionErrors") or len(series) != 1 or (completed and data.get("nextPageToken")):
+        return None
+    stream = series[0]
+    points = stream.get("points", [])
+    if len(points) != 1 or stream.get("metricKind") != ("DELTA" if completed else "GAUGE"):
+        return None
+    point = points[0]
+    interval = point.get("interval", {})
+    sampled = interval.get("endTime", "")
+    value = latest_point_value(point)
+    try:
+        when = dt.datetime.fromisoformat(sampled.replace("Z", "+00:00"))
+        if completed:
+            since = dt.datetime.fromisoformat(interval.get("startTime", "").replace("Z", "+00:00"))
+            if since != start or when != end or data.get("unit") not in ("s{CPU}", "s"):
+                return None
+        number = float(value)
+    except (ValueError, TypeError, AttributeError):
+        return None
+    if not when.tzinfo or not start <= when <= end or not math.isfinite(number) or number < 0:
+        return None
+    if completed:
+        return UsageRow(COMPLETED_EECU_METRIC, "", "completed_month", value, sampled, "Pacific month")
+    return UsageRow(MONTHLY_EECU_METRIC, "", "usage", value, sampled, "global")
+
+
 def monitoring_usage_rows(gcloud: str, project: str, service: str, minutes: int) -> tuple[list[UsageRow], str | None]:
     token, token_error = get_access_token(gcloud)
     if not token:
         return [], token_error
-    end = dt.datetime.now(dt.timezone.utc)
+    end = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     start = end - dt.timedelta(minutes=minutes)
     metric_types = [
-        "serviceruntime.googleapis.com/quota/allocation/usage",
+        ALLOCATION_USAGE,
         "serviceruntime.googleapis.com/quota/rate/net_usage",
     ]
     rows: list[UsageRow] = []
+    errors = []
+    endpoint = f"{MONITORING_ENDPOINT}/projects/{urllib.parse.quote(project, safe='')}/timeSeries"
+    if service == DEFAULT_SERVICE:
+        for completed in (False, True):
+            try:
+                monthly = monthly_usage_row(endpoint, token, project, end, completed=completed)
+                if monthly:
+                    rows.append(monthly)
+            except urllib.error.HTTPError as exc:
+                errors.append(http_error_message(exc))
+                if exc.code in (401, 403):
+                    return rows, errors[-1]
+            except Exception as exc:
+                errors.append(f"Monthly Cloud Monitoring request failed: {exc}")
     for metric_type in metric_types:
         filter_expr = (
-            f'metric.type="{metric_type}" '
+            f'project={json.dumps(project)} metric.type="{metric_type}" '
             f'resource.type="consumer_quota" '
             f'resource.label.service="{service}"'
         )
@@ -517,7 +605,7 @@ def monitoring_usage_rows(gcloud: str, project: str, service: str, minutes: int)
             "interval.endTime": end.isoformat().replace("+00:00", "Z"),
             "pageSize": "200",
         }
-        url = f"{MONITORING_ENDPOINT}/projects/{urllib.parse.quote(project, safe='')}/timeSeries?" + urllib.parse.urlencode(params)
+        url = endpoint + "?" + urllib.parse.urlencode(params)
         try:
             payload = fetch_json(url, token)
         except urllib.error.HTTPError as exc:
@@ -527,6 +615,8 @@ def monitoring_usage_rows(gcloud: str, project: str, service: str, minutes: int)
         for series in payload.get("timeSeries", []):
             metric = series.get("metric") or {}
             labels = metric.get("labels") or {}
+            if labels.get("quota_metric") == MONTHLY_EECU_METRIC:
+                continue  # Only the project-scoped monthly query can supply this gauge.
             points = series.get("points") or []
             if not points:
                 continue
@@ -542,7 +632,7 @@ def monitoring_usage_rows(gcloud: str, project: str, service: str, minutes: int)
                     labels=", ".join(f"{key}={value}" for key, value in sorted(labels.items()) if key not in {"quota_metric", "limit_name"}),
                 )
             )
-    return sorted(rows, key=lambda row: (row.quota_metric, row.limit_name, row.metric_type)), None
+    return sorted(rows, key=lambda row: (row.quota_metric, row.limit_name, row.metric_type)), " ".join(dedupe(errors)) or None
 
 
 def build_report(args: argparse.Namespace) -> QuotaReport:
@@ -671,6 +761,32 @@ def monthly_eecu_limit_hours(report: QuotaReport) -> float | None:
     return seconds / 3600
 
 
+def noncommercial_quota_band(hours: float | None) -> str | None:
+    """Published quota bands, not a record of tier selection or approval."""
+    if hours == 150:
+        return "Community"
+    if hours == 1000:
+        return "Contributor"
+    if hours is not None and 1000 < hours <= 100_000:
+        return "Partner"
+    return None
+
+
+def monthly_measurement(report: QuotaReport, metric: str, kind: str) -> tuple[float | None, str | None]:
+    if report.service != DEFAULT_SERVICE or not report.usage_source:
+        return None, None
+    matches = [r for r in report.usage_rows if r.quota_metric == metric and r.metric_type == kind]
+    if len(matches) != 1 or not matches[0].end_time:
+        return None, None
+    try:
+        seconds = float(matches[0].value)
+    except ValueError:
+        return None, None
+    if not math.isfinite(seconds) or seconds < 0:
+        return None, None
+    return seconds / 3600, matches[0].end_time
+
+
 def print_text(report: QuotaReport) -> None:
     print("Earth Engine quota report")
     print(f"  project: {report.project or 'UNKNOWN'}")
@@ -682,6 +798,12 @@ def print_text(report: QuotaReport) -> None:
     hours = monthly_eecu_limit_hours(report)
     if hours is not None:
         print(f"Monthly EECU limit: {hours:,.2f} EECU-hours")
+    used, as_of = monthly_measurement(report, MONTHLY_EECU_METRIC, "usage")
+    completed, through = monthly_measurement(report, COMPLETED_EECU_METRIC, "completed_month")
+    if used is not None:
+        print(f"Monthly quota usage: {used:,.4f} EECU-hours at {as_of}")
+    if completed is not None:
+        print(f"Completed requests, Pacific month to {through}: {completed:,.4f} EECU-hours (separate metric)")
     if report.live_quotas:
         print("Live quota values")
         print_table(
@@ -727,12 +849,20 @@ def print_text(report: QuotaReport) -> None:
 
 
 def report_to_json(report: QuotaReport) -> dict[str, Any]:
+    limit = monthly_eecu_limit_hours(report)
+    used, as_of = monthly_measurement(report, MONTHLY_EECU_METRIC, "usage")
+    completed, through = monthly_measurement(report, COMPLETED_EECU_METRIC, "completed_month")
     return {
         "project": report.project,
         "service": report.service,
         "console_url": report.console_url,
         "live_source": report.live_source,
-        "monthly_eecu_limit_hours": monthly_eecu_limit_hours(report),
+        "monthly_eecu_limit_hours": limit,
+        "monthly_quota_band": noncommercial_quota_band(limit),
+        "monthly_eecu_usage_hours": used,
+        "monthly_eecu_usage_as_of": as_of,
+        "monthly_eecu_completed_hours": completed,
+        "monthly_eecu_completed_through": through,
         "live_quotas": [asdict(row) for row in report.live_quotas],
         "usage_source": report.usage_source,
         "usage_rows": [asdict(row) for row in report.usage_rows],
@@ -823,8 +953,8 @@ def main() -> int:
     parser.add_argument("console_url", nargs="?", help="Optional Cloud Console quotas URL containing project= and service=.")
     parser.add_argument("--project", help="Google Cloud project id or number. Overrides project= in the URL.")
     parser.add_argument("--service", default=None, help=f"Quota service name. Defaults to {DEFAULT_SERVICE}.")
-    parser.add_argument("--include-usage", action="store_true", help="Also query recent Cloud Monitoring quota usage metrics.")
-    parser.add_argument("--minutes", type=int, default=60, help="Lookback window for --include-usage. Default: 60.")
+    parser.add_argument("--include-usage", action="store_true", help="Query monthly EECU and recent quota metrics in Cloud Monitoring.")
+    parser.add_argument("--minutes", type=int, default=60, help="Lookback for recent metrics only. Monthly EECU always follows Pacific time.")
     parser.add_argument("--no-live", action="store_true", help="Skip gcloud/API calls and print console/default guidance only.")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
     parser.add_argument("--smoke", action="store_true", help="Run offline self-checks.")

@@ -137,13 +137,13 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "easygee_quota_summary",
-        "description": "Read project limits including monthly_eecu_limit_hours when available, plus optional recent usage. Does not determine approval status.",
+        "description": "Read live project limits and quota band. With include_usage, get the latest monthly EECU quota reading and a separate Pacific-month completed request total. Neither confirms tier approval.",
         "inputSchema": _schema(
             {
                 "project": {"type": "string", "description": "Google Cloud project id or number."},
                 "console_url": {"type": "string", "description": "Optional Cloud Console quotas URL."},
-                "include_usage": {"type": "boolean", "description": "Query recent Cloud Monitoring usage metrics."},
-                "minutes": {"type": "integer", "minimum": 1, "maximum": 1440, "description": "Lookback window for usage metrics."},
+                "include_usage": {"type": "boolean", "description": "Read monthly EECU and recent Cloud Monitoring metrics."},
+                "minutes": {"type": "integer", "minimum": 1, "maximum": 1440, "description": "Lookback for recent metrics only. Monthly EECU follows Pacific time."},
                 "no_live": {"type": "boolean", "description": "Skip live Google Cloud API calls and use fallback guidance."},
             }
         ),

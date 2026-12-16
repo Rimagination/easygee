@@ -81,9 +81,11 @@ Standard regions:
 - Inspector shows coordinates, layer information, legend, tasks and project
   JSON controls. It moves below the map on narrow screens. Project state can
   include research locations and local paths. Keep it private by default.
-- The quota drawer lists total, used and remaining
-  values. If live usage is unavailable, it must say so directly and use the
-  official default/fixed quota reference only as a fallback.
+- The quota drawer shows the monthly limit, the latest dated quota reading
+  and remaining hours. Expand the sources to inspect completed EECU time
+  separately and open Manage Tier. Refresh reads the current project on
+  demand. If usage is missing, the drawer shows the limit alone. Use
+  official default/fixed quota values only as a fallback.
   Do not use `--no-live-quota` for ordinary user-facing workbench pages; it is
   reserved for offline smoke tests or explicit no-network previews. For
   non-sample pages, the generator requires the explicit

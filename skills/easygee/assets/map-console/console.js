@@ -11,6 +11,14 @@
     const I18N = {
       zh: {
         "tool.data": "添加图层",
+        "tool.mapTools": "地图工具",
+        "tool.map": "交互地图",
+        "project.folder": "资产文件夹 ID",
+        "project.filter": "筛选当前列表",
+        "project.position": "对比位置或时间",
+        "project.scale": "像元采样尺度（米）",
+        "tool.reorder": "调整图层顺序",
+        "tool.moveTo": "移动到第 :n 层",
         "tool.upload": "上传地图数据",
         "tool.layers": "图层",
         "project.assets": "资产",
@@ -26,7 +34,7 @@
         "project.compare": "比较可见栅格图层",
         "project.swipe": "卷帘 · 最上方两个栅格",
         "project.time": "时间轴 · 按开始日期",
-        "project.usage": "查询本月批处理",
+        "project.usage": "查看批任务小计（UTC）",
         "tool.layersMeasurementReady": "图层：测距结果已加入",
         "tool.layersMeasurePrompt": "图层：测距结果会自动加入",
         "tool.inspector": "查看器",
@@ -85,7 +93,7 @@
         "tool.styleLayer": "设置图层样式",
         "tool.zoomToLayer": "缩放到图层",
         "tool.refreshLayer": "刷新图层",
-        "tool.dragLayer": "拖动排序",
+        "tool.dragLayer": "点击调整顺序，也可拖动",
         "tool.removeLayer": "移除图层",
         "tool.basemapSource": "查看地图来源",
         "tool.clearAoi": "清除 AOI",
@@ -120,10 +128,12 @@
         "panel.inspector": "查看器",
         "section.layerStack": "图层栈",
         "section.operationalLayers": "数据与叠加图层",
-        "section.layerReorderHint": "拖动排序",
+        "section.layerReorderHint": "点击或拖动排序",
         "section.primaryBasemap": "主底图",
         "section.primaryBasemapHint": "固定在最底层",
-        "placeholder.searchDatasets": "按名称、类别或 ID 搜索图层",
+        "placeholder.searchDatasets": "搜索数据集或 ID",
+        "catalog.allTypes": "全部类型",
+        "catalog.allCategories": "全部分类",
         "placeholder.filterOptions": "筛选类别...",
         "catalog.categories": "分类（当前类型）",
         "catalog.all": "全部",
@@ -251,11 +261,24 @@
         "mode.layerReordered": "图层顺序已更新",
         "mode.layerExtentUnavailable": "无法获取图层范围：:layer",
         "quota.project": "项目：:project",
-        "quota.tier": "用量层级：:tier",
-        "quota.tierInferred": "按额度推测的层级 · :tier",
-        "quota.tierUnknown": "用量层级：待连接",
+        "quota.refresh": "刷新",
+        "quota.loading": "正在读取 Google Cloud 数据…",
+        "quota.failed": "未能更新，已保留上次的记录。",
+        "link.newTab": ":label（在新标签页打开）",
+        "quota.manage": "在 Google Cloud 查看等级",
+        "quota.band": "按非商业项目的月额度划分",
+        "quota.reading": "配额计数器 · :seconds EECU 秒",
+        "quota.period": ":month · EECU 小时",
+        "quota.asOf": "用量截至 :time",
+        "quota.limitRead": "月额度读取于 :time",
+        "quota.completed": "已完成请求 :hours 小时 · 查询截至 :time",
+        "quota.metricNote": "每月 1 日按太平洋时间重置。余额只扣除配额计数器的用量。已完成请求单独统计。",
+        "quota.onlyLimit": "月额度",
+        "quota.noMonthly": "暂无本月配额用量记录",
+        "quota.hoursLeft": "剩余 :value 小时",
+        "quota.usedPercent": "已用 :value",
         "quota.items": "额度项",
-        "quota.summaryLiveUsage": "实时用量可用",
+        "quota.summaryLiveUsage": "已读取 Cloud Monitoring 用量",
         "quota.summaryLiveLimit": "已取得实时额度，暂无用量数据",
         "quota.summaryDefault": "默认额度；剩余未知",
         "quota.summaryEmpty": "配额数据不可用",
@@ -268,7 +291,7 @@
         "quota.total": "总额",
         "quota.used": "已用",
         "quota.remaining": "剩余",
-        "quota.measured": "可量化",
+        "quota.measured": "有用量记录",
         "quota.alerts": "预警",
         "quota.noAlerts": "0 项",
         "quota.alertCount": ":count 项",
@@ -465,6 +488,14 @@
       },
       en: {
         "tool.data": "Add layers",
+        "tool.mapTools": "Map tools",
+        "tool.map": "Interactive map",
+        "project.folder": "Asset folder ID",
+        "project.filter": "Filter current list",
+        "project.position": "Comparison position or date",
+        "project.scale": "Pixel sampling scale in meters",
+        "tool.reorder": "Reorder layer",
+        "tool.moveTo": "Move to position :n",
         "tool.upload": "Import file",
         "tool.layers": "Layers",
         "project.assets": "Assets",
@@ -480,7 +511,7 @@
         "project.compare": "Compare visible rasters",
         "project.swipe": "Swipe top two rasters",
         "project.time": "Timeline by start date",
-        "project.usage": "Monthly batch usage",
+        "project.usage": "Batch subtotal (UTC)",
         "tool.layersMeasurementReady": "Layers: measurement added",
         "tool.layersMeasurePrompt": "Layers: measurement results will be added",
         "tool.inspector": "Inspector",
@@ -539,7 +570,7 @@
         "tool.styleLayer": "Style layer",
         "tool.zoomToLayer": "Zoom to layer",
         "tool.refreshLayer": "Refresh layer",
-        "tool.dragLayer": "Drag to reorder",
+        "tool.dragLayer": "Choose a position or drag to reorder",
         "tool.removeLayer": "Remove layer",
         "tool.basemapSource": "View map source",
         "tool.clearAoi": "Clear AOI",
@@ -574,10 +605,12 @@
         "panel.inspector": "Inspector",
         "section.layerStack": "Layer Stack",
         "section.operationalLayers": "Data and overlays",
-        "section.layerReorderHint": "Drag to reorder",
+        "section.layerReorderHint": "Tap or drag to reorder",
         "section.primaryBasemap": "Primary basemap",
         "section.primaryBasemapHint": "Pinned to the bottom",
-        "placeholder.searchDatasets": "Search layers by name, category, or id",
+        "placeholder.searchDatasets": "Search datasets or IDs",
+        "catalog.allTypes": "All types",
+        "catalog.allCategories": "All categories",
         "placeholder.filterOptions": "Filter options...",
         "catalog.categories": "Categories (current type)",
         "catalog.all": "All",
@@ -705,11 +738,24 @@
         "mode.layerReordered": "Layer order updated",
         "mode.layerExtentUnavailable": "Layer extent unavailable: :layer",
         "quota.project": "Project: :project",
-        "quota.tier": "Usage tier: :tier",
-        "quota.tierInferred": "Estimated tier · :tier",
-        "quota.tierUnknown": "Usage tier: pending",
+        "quota.refresh": "Refresh",
+        "quota.loading": "Reading Google Cloud data…",
+        "quota.failed": "Refresh failed. Showing the previous reading.",
+        "link.newTab": ":label (opens in a new tab)",
+        "quota.manage": "View tier in Google Cloud",
+        "quota.band": "Quota band based on the noncommercial monthly limit",
+        "quota.reading": "Quota counter · :seconds EECU-seconds",
+        "quota.period": ":month · EECU-h",
+        "quota.asOf": "Usage as of :time",
+        "quota.limitRead": "Monthly limit checked :time",
+        "quota.completed": "Completed requests · :hours EECU-h through :time",
+        "quota.metricNote": "Quota resets on the first of each month, Pacific time. Remaining hours use the monthly quota counter. Completed requests are tracked separately and never added to the counter.",
+        "quota.onlyLimit": "Monthly limit",
+        "quota.noMonthly": "No monthly quota reading",
+        "quota.hoursLeft": ":value h left",
+        "quota.usedPercent": ":value used",
         "quota.items": "Quota items",
-        "quota.summaryLiveUsage": "Live usage available",
+        "quota.summaryLiveUsage": "Cloud Monitoring usage available",
         "quota.summaryLiveLimit": "Live limits available, usage unknown",
         "quota.summaryDefault": "Default limits; remaining unknown",
         "quota.summaryEmpty": "Quota data unavailable",
@@ -1896,6 +1942,12 @@
         createdAt: item.createdAt || new Date().toISOString(),
         updatedAt: item.updatedAt || item.createdAt || new Date().toISOString(),
       };
+      if (normalized.driveSearchUrl) {
+        try {
+          const url = new URL(normalized.driveSearchUrl);
+          if (url.origin !== 'https://drive.google.com') delete normalized.driveSearchUrl;
+        } catch { delete normalized.driveSearchUrl; }
+      }
       if (taskId) normalized.taskId = String(taskId);
       return normalized;
     }
@@ -1944,15 +1996,13 @@
       const button = $('drive-btn');
       if (!button) return;
       const key = latestDriveTask() ? 'tool.driveRecent' : 'tool.driveRoot';
-      const label = t(key);
+      const label = t('link.newTab', { label: t(key) });
+      button.href = driveTargetUrl();
       button.title = label;
       button.setAttribute('aria-label', label);
     }
     function openDriveTarget() {
-      const url = driveTargetUrl();
-      const opened = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!opened) window.location.href = url;
-      logMsg('log.driveOpened', { target: driveTargetLabel() });
+      $('drive-btn').click();
     }
     function renderTasks() {
       const target = $('task-list');
@@ -1989,6 +2039,7 @@
           </div>
         `;
       }).join('');
+      labelNewTabs(target);
     }
     function addTask(task, options = {}) {
       const normalized = normalizeTask(task);
@@ -2451,18 +2502,30 @@
       captureHint = { key, vars };
       syncToolState();
     }
+    function labelNewTabs(root) {
+      root.querySelectorAll('a[target="_blank"]:not(#drive-btn)').forEach(link => {
+        const label = t('link.newTab', { label: link.textContent.trim() });
+        link.title = label;
+        link.setAttribute('aria-label', label);
+      });
+    }
     function applyI18n() {
       document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
       document.querySelectorAll('[data-i18n]').forEach(element => {
         element.textContent = t(element.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-label]').forEach(element => {
+        element.setAttribute('aria-label', t(element.dataset.i18nLabel));
       });
       document.querySelectorAll('[data-i18n-title]').forEach(element => {
         const label = t(element.dataset.i18nTitle);
         element.title = label;
         element.setAttribute('aria-label', label);
       });
+      labelNewTabs(document.querySelector('.app'));
       document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
         element.placeholder = t(element.dataset.i18nPlaceholder);
+        if (!element.labels?.length && !element.dataset.i18nLabel) element.setAttribute('aria-label', element.placeholder);
       });
       $('lang-code').textContent = currentLang === 'zh' ? 'EN' : '中';
       $('catalog-count').textContent = t('pill.datasets', { count: STATE.catalog.length });
@@ -2895,8 +2958,8 @@
             </div>` : '';
           return `
             <div class="basemap-entry ${meta.id === currentBasemap ? 'active' : ''}">
-              <button class="basemap-entry-default ${isDefault ? 'active' : ''}" data-basemap-default="${escapeHtml(meta.id)}" type="button" title="${escapeHtml(t(isDefault ? 'basemap.defaultCurrent' : 'basemap.defaultTitle'))}" aria-label="${escapeHtml(t(isDefault ? 'basemap.defaultCurrent' : 'basemap.defaultTitle'))}">__EASYGEE_ICON_FAVORITE__</button>
-              <button class="basemap-choice" data-basemap="${escapeHtml(meta.id)}" type="button">
+              <button class="basemap-entry-default ${isDefault ? 'active' : ''}" data-basemap-default="${escapeHtml(meta.id)}" aria-pressed="${isDefault}" type="button" title="${escapeHtml(t(isDefault ? 'basemap.defaultCurrent' : 'basemap.defaultTitle'))}" aria-label="${escapeHtml(t(isDefault ? 'basemap.defaultCurrent' : 'basemap.defaultTitle'))}">__EASYGEE_ICON_FAVORITE__</button>
+              <button class="basemap-choice" aria-pressed="${meta.id === currentBasemap}" data-basemap="${escapeHtml(meta.id)}" type="button">
                 <span class="basemap-thumb ${escapeHtml(meta.thumb)}" aria-hidden="true">${basemapThumbSvg(meta)}</span>
                 <span class="basemap-copy">
                   <span class="basemap-name">${escapeHtml(basemapDisplayName(meta))}</span>
@@ -3604,13 +3667,15 @@
             </button>
           `;
         }).join('');
-      document.querySelectorAll('.type-chip').forEach(button => {
+      const chips = [...$('type-chip-list').querySelectorAll('.type-chip')];
+      $('catalog-type').replaceChildren(...chips.map(button => new Option(
+        button.dataset.type === 'all' ? t('catalog.allTypes') : button.textContent.trim(),
+        button.dataset.type || 'favorites', false, button.classList.contains('active'))));
+      chips.forEach(button => {
         button.addEventListener('click', () => {
-          catalogFavoriteFilter = Boolean(button.dataset.favoriteFilter);
-          catalogTypeFilter = button.dataset.type || 'all';
-          catalogCategoryFilter = 'all';
-          closeDatasetDetail();
-          renderDatasets(filteredCatalog());
+          const keyboard = document.activeElement === button;
+          selectCatalogType(button.dataset.type || 'favorites');
+          if (keyboard) $('type-chip-list').querySelector('[aria-pressed="true"]')?.focus();
         });
       });
 
@@ -3626,20 +3691,40 @@
       categoryCounts.all ??= 0;
       categoryCounts[catalogCategoryFilter] ??= 0;
       const categories = Object.entries(categoryCounts)
-        .filter(([category]) => category === 'all' || !query || catalogCategoryLabel(category).toLowerCase().includes(query) || category.includes(query))
         .sort((a, b) => a[0] === 'all' ? -1 : b[0] === 'all' ? 1 : b[1] - a[1] || catalogCategoryLabel(a[0]).localeCompare(catalogCategoryLabel(b[0])));
-      $('category-list').innerHTML = categories.map(([category, count]) => `
+      $('catalog-category').replaceChildren(...categories.map(([category, count]) =>
+        new Option(category === 'all' ? t('catalog.allCategories') : `${catalogCategoryLabel(category)} (${count})`,
+          category, false, catalogCategoryFilter === category)));
+      $('category-list').innerHTML = categories
+        .filter(([category]) => category === 'all' || !query || catalogCategoryLabel(category).toLowerCase().includes(query) || category.includes(query))
+        .map(([category, count]) => `
         <button aria-pressed="${catalogCategoryFilter === category}" class="category-button ${catalogCategoryFilter === category ? 'active' : ''}" data-category="${escapeHtml(category)}" type="button">
           <span>${escapeHtml(catalogCategoryLabel(category))}</span><span class="category-count">${count}</span>
         </button>
       `).join('');
       document.querySelectorAll('.category-button').forEach(button => {
         button.addEventListener('click', () => {
+          const keyboard = document.activeElement === button;
           catalogCategoryFilter = button.dataset.category;
+          closeDatasetDetail();
           renderDatasets(filteredCatalog());
+          if (keyboard) $('category-list').querySelector('[aria-pressed="true"]')?.focus();
         });
       });
     }
+    function selectCatalogType(type) {
+      catalogFavoriteFilter = type === 'favorites';
+      catalogTypeFilter = catalogFavoriteFilter ? 'all' : type;
+      catalogCategoryFilter = 'all';
+      closeDatasetDetail();
+      renderDatasets(filteredCatalog());
+    }
+    $('catalog-type').addEventListener('change', event => selectCatalogType(event.target.value));
+    $('catalog-category').addEventListener('change', event => {
+      catalogCategoryFilter = event.target.value;
+      closeDatasetDetail();
+      renderDatasets(filteredCatalog());
+    });
     function datasetLayerIds(datasetId) {
       return STATE.layers.filter(layer => layer.dataset === datasetId).map(layer => layer.id);
     }
@@ -3815,7 +3900,7 @@
       detail.classList.remove('open');
       detail.innerHTML = '';
       document.querySelector('.data-panel').classList.remove('detail-open');
-      if (restoreFocus) ($('dataset-list').querySelector('.dataset-item.active') || $('dataset-search')).focus({ preventScroll: true });
+      if (restoreFocus) ($('dataset-list').querySelector('.dataset-item.active .dataset-open') || $('dataset-search')).focus();
     }
     function renderDatasetDetail(datasetId) {
       const item = datasetById(datasetId);
@@ -3826,6 +3911,7 @@
       const detail = $('dataset-detail');
       detail.dataset.id = datasetId;
       detail.innerHTML = datasetDetailHtml(item);
+      labelNewTabs(detail);
       detail.classList.add('open');
       document.querySelector('.data-panel').classList.add('detail-open');
       syncDatasetDetailAction();
@@ -3956,6 +4042,11 @@
       const number = parseQuotaNumber(text);
       if (number === null) return text;
       const suffix = text.replace(/^[\s,0-9.eE+\-]+/, '').trim();
+      if (row.metric === 'earthengine.googleapis.com/bigquery_slot_usage_time' && ['s{CPU}', 's', 'seconds'].includes(suffix)) {
+        const hours = number / 3600;
+        const display = hours > 0 && hours < 0.01 ? '<0.01' : hours.toLocaleString(currentLang === 'zh' ? 'zh-CN' : 'en-US', { maximumFractionDigits: 2 });
+        return display + (currentLang === 'zh' ? ' 槽小时' : ' slot-h');
+      }
       if (suffix === 's{CPU}' && /eecu/i.test(row.metric || row.name)) {
         const hours = number / 3600;
         const display = hours.toLocaleString(currentLang === 'zh' ? 'zh-CN' : 'en-US', { maximumFractionDigits: 2 });
@@ -3978,11 +4069,46 @@
       const text = String(value || '').trim();
       return Boolean(text && text !== 'N/A' && text !== '-');
     }
-    function quotaTierText() {
-      const tier = STATE.quota?.tier;
-      if (!tier || !tier.name) return t('quota.tierUnknown');
-      const name = currentLang === 'zh' ? (tier.nameZh || tier.name) : (tier.nameEn || tier.name);
-      return t(tier.inferred ? 'quota.tierInferred' : 'quota.tier', { tier: name });
+    function renderMonthlyQuota() {
+      const q = STATE.quota || {};
+      const limit = q.monthlyEecuLimitHours;
+      const used = q.monthlyEecuUsageHours;
+      const available = Number.isFinite(limit) && limit >= 0 && q.status?.startsWith('live-');
+      $('quota-month').hidden = !available;
+      if (!available) return false;
+      const locale = currentLang === 'zh' ? 'zh-CN' : 'en-US';
+      const month = new Intl.DateTimeFormat(locale, { timeZone: 'America/Los_Angeles', year: 'numeric', month: 'long' });
+      const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      const fmt = n => n > 0 && n < 0.01 ? '<0.01' : n.toLocaleString(locale, { maximumFractionDigits: 2 });
+      const checked = Date.parse(q.refreshedAt);
+      const period = Number.isFinite(checked) ? month.format(checked) : '';
+      const sameMonth = time => Number.isFinite(Date.parse(time)) && month.format(Date.parse(time)) === period;
+      const known = Number.isFinite(used) && used >= 0 && sameMonth(q.monthlyEecuUsageAsOf);
+      const percent = known && limit > 0 ? 100 * used / limit : null;
+      const tier = $('quota-tier');
+      tier.hidden = q.tier?.source !== 'monthly_eecu_limit';
+      tier.title = t('quota.band');
+      tier.textContent = tier.hidden ? '' : q.tier.name;
+      $('quota-manage').href = `https://console.cloud.google.com/earth-engine/configuration/manage-tier?project=${encodeURIComponent(STATE.project)}`;
+      $('quota-period').textContent = t('quota.period', { month: period });
+      $('quota-volume').textContent = fmt(known ? used : limit);
+      $('quota-total').textContent = known ? '/ ' + fmt(limit) : t('quota.onlyLimit');
+      $('quota-percent').textContent = percent === null ? '' : t('quota.usedPercent', { value: fmt(percent) + '%' });
+      $('quota-month').classList.toggle('warn', percent !== null && percent >= 80);
+      const meter = $('quota-month-meter');
+      meter.hidden = percent === null;
+      meter.firstElementChild.style.width = percent > 0 ? `max(2px, ${Math.min(100, percent)}%)` : '0';
+      $('quota-left').textContent = known ? t('quota.hoursLeft', { value: fmt(Math.max(0, limit - used)) }) : t('quota.noMonthly');
+      $('quota-asof').textContent = known ? t('quota.asOf', { time: date.format(Date.parse(q.monthlyEecuUsageAsOf)) }) : '';
+      $('quota-asof').title = known ? new Date(q.monthlyEecuUsageAsOf).toLocaleString(locale, { timeZoneName: 'short' }) : '';
+      const hasCompleted = Number.isFinite(q.monthlyEecuCompletedHours) && sameMonth(q.monthlyEecuCompletedThrough);
+      $('quota-attribution').textContent = known || hasCompleted ? 'Cloud Quotas · Cloud Monitoring' : 'Cloud Quotas';
+      $('quota-reading').textContent = known ? t('quota.reading', { seconds: fmt(used * 3600) }) : '';
+      $('quota-limit-source').textContent = period ? t('quota.limitRead', { time: date.format(checked) }) : '';
+      $('quota-completed').textContent = hasCompleted ? t('quota.completed', {
+        hours: fmt(q.monthlyEecuCompletedHours), time: date.format(Date.parse(q.monthlyEecuCompletedThrough))
+      }) : '';
+      return true;
     }
     function quotaPercentForRow(row) {
       if (row.unlimited) return null;
@@ -4001,7 +4127,8 @@
       const alertCount = measuredRows.filter(row => quotaPercentForRow(row) >= 80).length;
       const maxPercent = measuredRows.length ? Math.max(...measuredRows.map(row => quotaPercentForRow(row))) : null;
       $('quota-project').textContent = t('quota.project', { project: STATE.project });
-      $('quota-tier').textContent = quotaTierText();
+      const monthly = renderMonthlyQuota();
+      $('quota-summary').hidden = monthly;
       $('quota-count').textContent = rows.length || 0;
       $('quota-used-summary').textContent = rows.length
         ? t('quota.measuredOfTotal', { count: measuredRows.length, total: rows.length })
@@ -4021,7 +4148,8 @@
       $('quota-btn').title = quotaTitle;
       $('quota-btn').setAttribute('aria-label', quotaTitle);
       const usageSourceAvailable = Boolean(STATE.quota?.usageSource);
-      $('quota-list').innerHTML = rows.length ? rows.map(row => {
+      const otherRows = monthly ? rows.filter(row => row.metric !== 'earthengine.googleapis.com/monthly_eecu_usage_time') : rows;
+      $('quota-list').innerHTML = otherRows.length ? otherRows.map(row => {
         const percent = quotaPercentForRow(row);
         const hasPercent = !row.inferredZeroUsage && percent !== null;
         const hasUsage = knownQuotaValue(row.used) && row.usageKnown !== false;
@@ -4059,7 +4187,7 @@
             <div class="quota-row-foot"><span>${escapeHtml(remaining)}</span><span>${escapeHtml(status)}</span></div>
           </div>
         `;
-      }).join('') : `<div class="quota-note">${escapeHtml(t('quota.summaryEmpty'))}</div>`;
+      }).join('') : monthly ? '' : `<div class="quota-note">${escapeHtml(t('quota.summaryEmpty'))}</div>`;
     }
 
     if (!window.L) {
@@ -4896,8 +5024,10 @@
     }
     function reorderLayer(sourceId, targetId) {
       if (!isReorderableLayer(sourceId) || !isReorderableLayer(targetId) || sourceId === targetId) return false;
-      const order = syncOperationalLayerOrder().filter(id => id !== String(sourceId));
-      const targetIndex = order.indexOf(String(targetId));
+      // Use the destination's original index so moving down one slot also works.
+      const original = syncOperationalLayerOrder();
+      const targetIndex = original.indexOf(String(targetId));
+      const order = original.filter(id => id !== String(sourceId));
       if (targetIndex < 0) return false;
       order.splice(targetIndex, 0, String(sourceId));
       operationalLayerOrder = normalizedOperationalLayerOrder(order);
@@ -5106,9 +5236,9 @@
       const favorite = isFavoriteDataset(item.id);
       const favoriteTitle = favorite ? t('data.unfavoriteTitle') : t('data.favoriteTitle');
       return `
-        <div class="dataset-item ${activeDatasetId === item.id ? 'active' : ''}" data-dataset="${escapeHtml(item.id)}" role="button" tabindex="0">
+        <div class="dataset-item ${activeDatasetId === item.id ? 'active' : ''}" data-dataset="${escapeHtml(item.id)}" role="group" aria-label="${escapeHtml(item.label)}">
           <div>
-            <div class="dataset-name">${escapeHtml(item.label)}</div>
+            <button class="dataset-name dataset-open" type="button" aria-controls="dataset-detail">${escapeHtml(item.label)}</button>
             <div class="dataset-meta" title="${escapeHtml(item.id)}">${escapeHtml(item.id)}</div>
             ${attrs}
             ${statusText ? `<div class="dataset-status ${statusClass}">${escapeHtml(statusText)}</div>` : ''}
@@ -5136,12 +5266,7 @@
         item.addEventListener('click', event => {
           if (event.target.closest('[data-action="add"], [data-action="favorite"]')) return;
           setActiveDataset(item.dataset.dataset);
-        });
-        item.addEventListener('keydown', event => {
-          if (event.target !== item || (event.key !== 'Enter' && event.key !== ' ')) return;
-          event.preventDefault();
-          setActiveDataset(item.dataset.dataset);
-          $('dataset-detail-close')?.focus({ preventScroll: true });
+          if (!event.detail) $('dataset-detail-close')?.focus({ preventScroll: true });
         });
         item.querySelector('[data-action="add"]').addEventListener('click', event => {
           event.stopPropagation();
@@ -5755,7 +5880,9 @@
       dismissLayerClear();
       const prompt = document.createElement('div');
       prompt.className = 'layer-clear';
+      prompt.setAttribute('role', 'group');
       const question = id === AOI_LAYER_ID ? t('tool.confirmAoi') : t('tool.confirmMeasurements', { count: STATE.measurements.length });
+      prompt.setAttribute('aria-label', question);
       prompt.innerHTML = `<span>${escapeHtml(question)}</span>
         <button type="button" data-action="cancel">${escapeHtml(t('tool.cancel'))}</button>
         <button type="button" data-action="confirm">${escapeHtml(t('action.clear'))}</button>`;
@@ -5788,9 +5915,11 @@
         const isPrimaryBasemap = layer.id === PRIMARY_BASEMAP_LAYER_ID;
         const isBasemapOverlay = isBasemapOverlayLayer(layer);
         const isBasemapLayer = isPrimaryBasemap || isBasemapOverlay;
-        const canReorder = isReorderableLayer(layer.id);
+        const canReorder = operationalModels.length > 1 && !isPrimaryBasemap;
         const dragAttrs = canReorder ? ' data-reorderable="true"' : '';
-        const dragHandle = canReorder ? `<span class="layer-drag-handle" draggable="true" title="${escapeHtml(t('tool.dragLayer'))}" aria-label="${escapeHtml(t('tool.dragLayer'))}" role="img">__EASYGEE_ICON_GRIP__</span>` : '';
+        const dragHandle = canReorder ? `<button class="layer-drag-handle" type="button" draggable="true" data-action="order"
+          title="${escapeHtml(t('tool.dragLayer'))}" aria-label="${escapeHtml(t('tool.reorder') + ' · ' + layer.name)}"
+          aria-expanded="false">__EASYGEE_ICON_GRIP__</button>` : '';
         const presets = isAoi || isBasemapLayer ? [] : stylePresetOptions(layer);
         let selectedPreset = layer.stylePreset || visualPreferences[layerStyleProfile(layer)] || 'default';
         const preset = isAoi || isBasemapLayer ? null : stylePresetForLayer(layer, selectedPreset);
@@ -5799,10 +5928,10 @@
         const styleControl = isBasemapLayer
           ? ''
           : isAoi
-          ? `<div class="layer-style-row"><span>${escapeHtml(t('label.color'))}</span><input type="color" data-action="aoi-color" value="${escapeHtml(STATE.aoiStyle.color)}"></div>`
+          ? `<div class="layer-style-row"><span>${escapeHtml(t('label.color'))}</span><input type="color" data-action="aoi-color" aria-label="${escapeHtml(t('label.color') + ' · ' + layer.name)}" value="${escapeHtml(STATE.aoiStyle.color)}"></div>`
           : isMeasurements
             ? `<div class="layer-style-row"><span>${escapeHtml(t('measurements.count'))}</span><span>${escapeHtml(t('measurements.summary', { count: layer.summary.count, total: layer.summary.totalLabel }))}</span></div>${palettePreviewHtml(palette)}`
-            : `<div class="layer-style-row"><span>${escapeHtml(t('label.palette'))}</span><select data-action="style-preset">${presets.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === selectedPreset ? 'selected' : ''}>${escapeHtml(item.label)}</option>`).join('')}</select></div>${palettePreviewHtml(palette)}`;
+            : `<div class="layer-style-row"><span>${escapeHtml(t('label.palette'))}</span><select data-action="style-preset" aria-label="${escapeHtml(t('label.palette') + ' · ' + layer.name)}">${presets.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === selectedPreset ? 'selected' : ''}>${escapeHtml(item.label)}</option>`).join('')}</select></div>${palettePreviewHtml(palette)}`;
         const removeTitle = isAoi ? t('tool.clearAoi') : isMeasurements ? t('tool.clearMeasurements') : t('tool.removeLayer');
         const refreshTitle = t('tool.refreshLayer');
         const zoomButton = `<button class="layer-action icon-btn" data-action="zoom" title="${escapeHtml(t('tool.zoomToLayer'))}" aria-label="${escapeHtml(t('tool.zoomToLayer'))}" type="button">__EASYGEE_ICON_ZOOM_LAYER__</button>`;
@@ -5814,9 +5943,9 @@
         return `
         <div class="layer-item${itemClass}${layer.id === activeLayerId ? ' active' : ''}" data-layer="${escapeHtml(layer.id)}"${dragAttrs}>
           <div class="layer-top">
-            <input type="checkbox" data-action="toggle" ${layer.shown ? 'checked' : ''} aria-label="${escapeHtml(layer.name)}">
+            <label class="layer-visibility" data-action="visibility"><input type="checkbox" data-action="toggle" ${layer.shown ? 'checked' : ''} aria-label="${escapeHtml(layer.name)}"></label>
             <div class="layer-copy">
-              <div class="layer-title-row">${dragHandle}<span class="type-dot ${kind.className}">${kind.label}</span><div class="layer-name">${escapeHtml(layer.name)}</div></div>
+              <div class="layer-title-row">${dragHandle}<span class="type-dot ${kind.className}">${kind.label}</span><button class="layer-name" type="button" aria-pressed="${layer.id === activeLayerId}">${escapeHtml(layer.name)}</button></div>
               <div class="layer-dataset">${escapeHtml(layer.dataset)}</div>
             </div>
             <div class="layer-actions">
@@ -5830,7 +5959,7 @@
           ${styleControl}
           <div class="opacity-row">
             <span>${escapeHtml(t('label.opacity'))}</span>
-            <input type="range" min="0" max="1" step="0.01" value="${layer.opacity}" data-action="opacity">
+            <input type="range" min="0" max="1" step="0.01" value="${layer.opacity}" data-action="opacity" aria-label="${escapeHtml(t('label.opacity') + ' · ' + layer.name)}">
             <span data-opacity-label>${Math.round(layer.opacity * 100)}%</span>
           </div>
         </div>
@@ -5841,7 +5970,7 @@
         : `<div class="empty-list">${escapeHtml(t('layers.emptyOperational'))}</div>`;
       $('layer-list').innerHTML = `
         <section class="layer-stack-group">
-          <div class="layer-group-heading">${escapeHtml(t('section.operationalLayers'))}<span>${escapeHtml(t('section.layerReorderHint'))} · ${escapeHtml(t('pill.layers', { count: operationalModels.length }))}</span></div>
+          <div class="layer-group-heading">${escapeHtml(t('section.operationalLayers'))}<span>${operationalModels.length > 1 ? escapeHtml(t('section.layerReorderHint')) : ''}</span></div>
           ${operationalHtml}
         </section>
         <section class="layer-stack-group">
@@ -5852,7 +5981,26 @@
         const id = item.dataset.layer;
         if (item.dataset.reorderable === 'true') {
           const handle = item.querySelector('.layer-drag-handle');
-          handle?.addEventListener('dragstart', event => {
+          handle.addEventListener('click', () => {
+            const existing = item.querySelector('.layer-order');
+            handle.setAttribute('aria-expanded', String(!existing));
+            if (existing) return existing.remove();
+            const select = document.createElement('select');
+            select.className = 'layer-order';
+            select.dataset.action = 'position';
+            select.setAttribute('aria-label', handle.getAttribute('aria-label'));
+            operationalModels.forEach((layer, i) => {
+              select.add(new Option(t('tool.moveTo', { n: i + 1 }), layer.id, false, String(layer.id) === id));
+            });
+            select.addEventListener('change', () => {
+              if (!reorderLayer(id, select.value)) return;
+              const moved = [...$('layer-list').querySelectorAll('.layer-item')].find(el => el.dataset.layer === id);
+              moved?.querySelector('.layer-drag-handle')?.focus();
+            });
+            item.querySelector('.layer-top').after(select);
+            select.focus();
+          });
+          handle.addEventListener('dragstart', event => {
             draggedLayerId = id;
             item.classList.add('dragging');
             if (event.dataTransfer) {
@@ -5885,7 +6033,12 @@
         });
         item.querySelector('[data-action="toggle"]').addEventListener('change', event => {
           const reason = id === PRIMARY_BASEMAP_LAYER_ID ? 'basemap-visibility' : id === AOI_LAYER_ID ? 'aoi-visibility' : id === MEASUREMENTS_LAYER_ID ? 'measurements-visibility' : 'layer-toggle';
+          const restore = document.activeElement === event.target;
           setLayerVisibility(id, event.target.checked, { reason });
+          if (restore) {
+            const updated = [...$('layer-list').querySelectorAll('.layer-item')].find(el => el.dataset.layer === id);
+            updated?.querySelector('[data-action="toggle"]')?.focus({ preventScroll: true });
+          }
         });
         item.querySelector('[data-action="zoom"]')?.addEventListener('click', async event => {
           event.stopPropagation();
@@ -5949,6 +6102,7 @@
       activeLayerId = id || null;
       document.querySelectorAll('.layer-item').forEach(item => {
         item.classList.toggle('active', item.dataset.layer === id);
+        item.querySelector('.layer-name')?.setAttribute('aria-pressed', String(item.dataset.layer === id));
       });
       updateInspector();
       if (activeLayerId && options.reveal !== false) revealActiveBadge();
@@ -6068,6 +6222,9 @@
       syncToolState();
     }
     function exitCapture(announce = true) {
+      if (announce && $('capture-tools').contains(document.activeElement)) {
+        $(measureMode ? 'measure-btn' : 'draw-aoi-btn').focus({ preventScroll: true });
+      }
       if (!announce && drawPolygonMode && drawPolygonPoints.length) {
         pausedPolygon = drawPolygonPoints;
         showModeKey('mode.polygonPaused');
@@ -6948,14 +7105,20 @@
     }
     $('draw-aoi-btn').addEventListener('click', event => {
       if ((drawAoiMode || drawPolygonMode) && !event.shiftKey) exitCapture();
-      else startDrawing(event.shiftKey || pausedPolygon.length > 0);
+      else {
+        startDrawing(event.shiftKey || pausedPolygon.length > 0);
+        if (!event.detail) $(drawPolygonMode ? 'polygon-btn' : 'rect-btn').focus();
+      }
     });
     $('rect-btn').addEventListener('click', () => startDrawing(false));
     $('polygon-btn').addEventListener('click', () => startDrawing(true));
     $('aoi-undo-btn').addEventListener('click', undoAoiPoint);
     $('aoi-finish-btn').addEventListener('click', finishPolygonAoi);
     $('capture-exit-btn').addEventListener('click', () => exitCapture());
-    $('measure-btn').addEventListener('click', toggleMeasureMode);
+    $('measure-btn').addEventListener('click', event => {
+      toggleMeasureMode();
+      if (measureMode && !event.detail) $('capture-exit-btn').focus();
+    });
     $('measure-undo-btn').addEventListener('click', undoLastMeasurement);
     async function copyProjectState() {
       const text = JSON.stringify(buildProjectState(), null, 2);
@@ -6988,21 +7151,29 @@
       $(id).addEventListener('click', event => {
         if (currentPanel() === name) return closeFloatingPanels(true);
         openPanel(name);
-        if (!event.detail) panel.querySelector('input:not([hidden]), [data-close-panel]')?.focus();
+        if (!event.detail) {
+          const first = { 'data-panel': '#dataset-search', 'upload-panel': '#upload-choose',
+            'layers-panel': '[data-project-tab="layers"]', bottom: '#quota-refresh' };
+          panel.querySelector(first[name] || '[data-close-panel]')?.focus();
+        }
       });
     }
+    $('upload-choose').addEventListener('click', () => $('upload-file-input').click());
     $('upload-file-input').addEventListener('change', () => {
       $('upload-status').textContent = '';
       $('upload-status').classList.remove('error');
       renderUploads();
     });
     $('upload-submit-btn').addEventListener('click', uploadSelectedFiles);
-    $('drive-btn').addEventListener('click', openDriveTarget);
+    $('drive-btn').addEventListener('click', () => logMsg('log.driveOpened', { target: driveTargetLabel() }));
     $('lang-btn').addEventListener('click', () => setLanguage(currentLang === 'zh' ? 'en' : 'zh'));
     $('active-layer-badge').addEventListener('click', () => {
       setBasemapSourceOpen(!basemapSourceOpen, currentBasemap);
     });
-    $('basemap-source-close').addEventListener('click', () => setBasemapSourceOpen(false));
+    $('basemap-source-close').addEventListener('click', () => {
+      setBasemapSourceOpen(false);
+      $('active-layer-badge').focus({ preventScroll: true });
+    });
     document.addEventListener('pointerdown', event => {
       if (!basemapSourceOpen) return;
       if ($('active-layer-badge').contains(event.target) || $('basemap-source-card').contains(event.target)) return;
@@ -7024,12 +7195,20 @@
         $('active-layer-badge').focus({ preventScroll: true });
       } else if (currentPanel() === 'data-panel' && $('dataset-detail').classList.contains('open')) {
         closeDatasetDetail(true);
+      } else if (currentPanel() === 'basemap-panel' && $('tianditu-auth').classList.contains('open')
+                 && $('tianditu-auth').contains(event.target)) {
+        setTiandituAuthOpen(false);
+        $('tianditu-auth-toggle').focus();
       } else if (currentPanel() === 'basemap-panel' && $('carto-auth').open) {
         closeCartoForm();
         $('carto-auth').querySelector('summary').focus();
       } else if (currentPanel() === 'basemap-panel' && !$('basemap-editor').hidden) {
         closeBasemapEditor();
         $('basemap-add-btn').focus({ preventScroll: true });
+      } else if (event.target.matches('.layer-order')) {
+        const handle = event.target.closest('.layer-item').querySelector('.layer-drag-handle');
+        handle.click();
+        handle.focus();
       } else if (currentPanel() === 'layers-panel' && document.querySelector('.layer-clear')) {
         dismissLayerClear(true);
       } else if (currentPanel()) {
@@ -7207,6 +7386,22 @@
     $('project-stars').addEventListener('click', () => loadProjectItems('favorites'));
     $('project-storage').addEventListener('click', () => loadProjectItems('quota'));
     $('project-more').addEventListener('click', () => loadProjectItems('list', true));
+    $('quota-refresh').addEventListener('click', async () => {
+      const button = $('quota-refresh'), status = $('quota-refresh-status');
+      button.disabled = true;
+      status.textContent = t('quota.loading');
+      try {
+        const { quota } = await projectRead('quota', 'summary');
+        if (!quota || quota.project !== STATE.project || !quota.status?.startsWith('live-') || !quota.rows?.length) {
+          throw new Error('Missing live quota');
+        }
+        STATE.quota = quota;
+        renderQuota();
+        status.textContent = '';
+      } catch {
+        status.textContent = t('quota.failed');
+      } finally { button.disabled = false; }
+    });
     $('usage-read').addEventListener('click', async () => {
       const button = $('usage-read'), result = $('usage-result');
       button.disabled = true;

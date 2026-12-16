@@ -6,12 +6,21 @@ GEE/geemap work.
 
 ## Monthly compute
 
-Read `monthly_eecu_limit_hours` in the quota tool response. It is the live
-monthly limit in EECU-hours or null when unavailable or ambiguous. A zero
-limit and a missing limit are different. Never subtract a recent rate sample
-from the monthly allocation. Check the individual approval notice for the
-tier and expiry. Use [gee-partner](../../gee-partner/SKILL.md) for a request,
-review or renewal.
+Read `monthly_eecu_limit_hours` from Cloud Quotas. With `include_usage=true`,
+Cloud Monitoring supplies two independent measurements, both scoped to the
+selected project and the calendar month in Pacific time.
+
+- `monthly_eecu_usage_hours` is the latest global `quota/allocation/usage`
+  reading for `earthengine.googleapis.com/monthly_eecu_usage_time`. Cite
+  `monthly_eecu_usage_as_of`. Subtract only this reading from the live limit.
+- `monthly_eecu_completed_hours` sums `earthengine.googleapis.com/project/cpu/usage_time`
+  through `monthly_eecu_completed_through` across compute types, clients and tags.
+  This measures completed requests. It may differ from the quota counter.
+  Never add the two measurements or substitute one for the other.
+
+Missing data stays null. A measured zero is valid. The recent lookback in
+minutes applies only to other metrics. Visible batch history uses UTC end
+dates and can cover only part of a project's work.
 
 ## Standard Flow
 
@@ -72,9 +81,9 @@ Console renders as `Unlimited`. EasyGEE normalizes this to `Unlimited` before
 computing percentages. Do not treat the raw max-int value as an actual amount
 of available EECU-time.
 
-Missing series mean usage is unknown. Show only the limit. A missing BigQuery
-slot-time sample may carry the legacy `inferredZeroUsage` flag. Never count it
-as a measurement or as evidence of the project's actual consumption.
+Missing series mean usage is unknown. Show only the limit. The BigQuery
+raster quota measures slot time. Divide its seconds by 3,600 for slot-hours.
+A single rate sample cannot establish the daily total.
 
 To deliberately create a tiny usage sample for the BigQuery raster-function
 slot-time quota, use the explicit probe helper:
@@ -150,7 +159,7 @@ Earth Engine noncommercial projects have three current tiers:
 
 - Community Tier: 150 EECU-hours per month, or 540,000 EECU-seconds.
 - Contributor Tier: 1,000 EECU-hours per month, or 3,600,000 EECU-seconds.
-- Partner Tier: 100,000 EECU-hours per month, or 360,000,000 EECU-seconds.
+- Partner Tier: up to 100,000 EECU-hours per month, depending on the project.
 
 The `EECU-time per day` quota is a daily guardrail/cost-control limit and is
 unlimited by default. It is separate from the recurring monthly noncommercial
@@ -158,10 +167,14 @@ EECU quota. A project can therefore show `EECU-seconds per day: Unlimited`
 while also having a finite monthly noncommercial quota such as
 `Noncommercial EECU-seconds per month: 540,000`.
 
-The public Earth Engine `ProjectConfig` REST resource exposes registration
-state, such as commercial or non-commercial registration, but not a documented
-tier-name field. EasyGEE therefore infers the noncommercial tier from the live
-monthly EECU system limit when available and labels the UI value as inferred.
+The [published monthly limits](https://developers.google.com/earth-engine/guides/noncommercial_tiers)
+define the display bands. EasyGEE shows Community at 150, Contributor at
+1,000 and Partner above 1,000 through 100,000 EECU-hours. Other values
+are displayed without a band. Treat `monthly_quota_band` as an allocation
+label. The public `ProjectConfig` resource only reports registration state.
+Check [Manage Tier](https://console.cloud.google.com/earth-engine/configuration/manage-tier)
+for the selected tier and the approval notice for the expiry date.
+Use [gee-partner](../../gee-partner/SKILL.md) for applications and renewals.
 
 ## Interpretation Notes
 
@@ -185,9 +198,8 @@ monthly EECU system limit when available and labels the UI value as inferred.
   quota state unless `--allow-fallback` is explicitly provided.
 - Use `scripts/probe_bigquery_slot_usage.py --project <project>` when the
   BigQuery raster function slot-time quota shows a live limit but no usage
-  time series. Explain that no Monitoring series usually means zero recent
-  usage for that quota, not missing authorization, if other Earth Engine usage
-  metrics are present. The probe prints a tiny `ST_REGIONSTATS` BigQuery SQL
+  time series. A missing sample leaves usage unknown. The probe prints a
+  tiny `ST_REGIONSTATS` BigQuery SQL
   sample by default; run it only with `--run --ack-cost` after the user
   explicitly accepts that it creates a BigQuery job and can consume quota/cost.
 

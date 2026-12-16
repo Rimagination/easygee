@@ -48,7 +48,7 @@ NO_PROJECT = {"download": ("advise",),
 WRITES = {"assets": gee_assets.CHANGES, "tasks": ("cancel",), "doctor": ("switch",),
           "download": ("direct", "points", "submit", "resume", "retry", "mosaic", "fetch")}
 BROWSER = {"assets": {"list", "quota", "favorites"}, "tasks": {"list"}, "download": {"jobs"},
-           "quota": {"history"}, "map": {"pixel"}}
+           "quota": {"history", "summary"}, "map": {"pixel"}}
 
 
 def run(family, args, *, browser=False):
@@ -91,6 +91,15 @@ def run(family, args, *, browser=False):
     elif family == "catalog":
         from gee_catalog import catalog
         result = catalog(action, p, connect)
+    elif family == "quota" and browser and action == "summary":
+        from create_map_console import build_quota_state
+        require(not p, "Quota refresh uses the current workbench project.")
+        quota = build_quota_state(project, include_usage=True, no_live=False, minutes=60)
+        require(quota.get("project") == project and quota.get("status") in ("live-limit-only", "live-with-usage"),
+                "Could not read live project limits. Check Google Cloud access.")
+        # Keep raw CLI/API diagnostics on the local side of the browser boundary.
+        quota.pop("warnings", None)
+        result = {"quota": quota}
     elif family == "quota":
         result = gee_tasks.usage(connect()[0].data.listOperations(), p)
     elif family == "map" and browser:

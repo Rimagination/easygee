@@ -26,14 +26,16 @@ def browser():
 
 
 @pytest.fixture
-def page(browser, monkeypatch):
+def page(browser, monkeypatch, request):
     monkeypatch.syspath_prepend(str(SCRIPTS))
     import create_map_console as console
 
     state = console.sample_state("ui-test", "Map Console")
     state["catalogSource"]["localOnly"] = True
     html = console.render_html(state, "/leaflet.js", "/pmtiles.js")
-    tab = browser.new_page(viewport={"width": 480, "height": 670}, reduced_motion="reduce")
+    touch = getattr(request, "param", None)
+    tab = browser.new_page(viewport=touch or {"width": 480, "height": 670},
+                           has_touch=bool(touch), reduced_motion="reduce")
     errors = []
     tab.on("pageerror", lambda error: errors.append(str(error)))
 
@@ -114,7 +116,7 @@ def test_drawers_focus_and_short_window(page):
     assert page.is_hidden("#dataset-detail")
     page.click(".favorite-chip")
     assert page.locator(".type-chip.active").count() == 1
-    page.locator(".dataset-item").first.press("Enter")
+    page.locator(".dataset-open").first.press("Enter")
     assert page.is_visible("#dataset-detail")
     page.keyboard.press("Escape")
     assert page.is_visible(".data-panel")
@@ -130,6 +132,68 @@ def test_drawers_focus_and_short_window(page):
     assert page.locator(".tool-rail button").evaluate_all(
         "buttons => buttons.every(b => b.getBoundingClientRect().bottom <= innerHeight)"
     )
+
+
+def test_keyboard_import_catalog_and_capture_focus(page):
+    page.press("#upload-btn", "Enter")
+    assert page.evaluate("document.activeElement.id") == "upload-choose"
+    with page.expect_file_chooser() as chooser:
+        page.keyboard.press("Enter")
+    chooser.value.set_files([])
+    page.keyboard.press("Escape")
+    page.press("#data-btn", "Enter")
+    assert page.evaluate("document.activeElement.id") == "dataset-search"
+    assert not page.locator(".dataset-item[role=button] button, .dataset-item button button").count()
+    page.locator(".dataset-open").first.press("Space")
+    assert page.evaluate("document.activeElement.id") == "dataset-detail-close"
+    page.keyboard.press("Escape")
+    assert page.locator(".dataset-open:focus").count() == 1
+    page.keyboard.press("Escape")
+    for button in ("draw-aoi-btn", "measure-btn"):
+        page.press("#" + button, "Enter")
+        assert page.locator("#capture-tools :focus").count() == 1
+        page.keyboard.press("Escape")
+        assert page.evaluate("document.activeElement.id") == button
+
+
+@pytest.mark.parametrize("page", [{"width": 320, "height": 568}], indirect=True)
+def test_touch_targets_mobile_filters_and_layer_position(page):
+    assert page.locator(".tool-rail .icon-btn").evaluate_all(
+        "all => all.length === 11 && all.every(el => el.offsetWidth >= 48 && el.offsetHeight >= 48)"
+    )
+    page.tap("#data-btn")
+    assert page.is_visible("#catalog-category") and page.is_visible("#catalog-type")
+    page.select_option("#catalog-type", "favorites")
+    assert not page.locator(".dataset-open").count()
+    page.select_option("#catalog-type", "all")
+    page.select_option("#catalog-category", index=1)
+    assert page.locator(".dataset-open").count() and page.input_value("#catalog-category") != "all"
+    page.tap("#layers-btn")
+    page.evaluate("""() => EasyGEE.addGeneratedLayer({
+        id:'second', type:'ee-raster', name:'Example', dataset:'TEST/1', tileUrl:'/tiles/{z}/{x}/{y}.png'
+    })""")
+    rows = page.locator('.layer-item[data-reorderable="true"]')
+    order = rows.evaluate_all("items => items.map(item => item.dataset.layer)")
+    assert len(order) == 2
+    assert page.locator('.layer-visibility').first.bounding_box()["width"] >= 48
+    assert page.locator('[data-action="opacity"]').first.get_attribute('aria-label')
+    rows.first.locator(".layer-drag-handle").tap()
+    page.select_option(".layer-order", index=1)
+    assert rows.evaluate_all("items => items.map(item => item.dataset.layer)") == order[::-1]
+    assert rows.last.locator(".layer-drag-handle:focus").count() == 1
+    assert page.evaluate("document.querySelector('.layers-panel').scrollWidth <= document.querySelector('.layers-panel').clientWidth")
+
+
+def test_drive_opens_once_and_keeps_the_map(page):
+    page.context.route("https://drive.google.com/**", lambda route: route.fulfill(body="Offline Drive"))
+    original = page.url
+    with page.expect_popup() as other:
+        page.click("#drive-btn")
+    other.value.wait_for_load_state()
+    assert other.value.url.startswith("https://drive.google.com/")
+    assert not other.value.evaluate("Boolean(window.opener)")
+    assert page.url == original and len(page.context.pages) == 2
+    other.value.close()
 
 
 def test_catalog_retry_and_reuse(page):
@@ -232,6 +296,51 @@ def test_project_views_are_read_only_and_keep_ledger_separate(page):
     page.click("#usage-read")
     page.wait_for_selector('#usage-result:text("0 EECU-h")')
     assert all("apply" not in r for r in reads)
+
+
+def test_monthly_quota_refresh_readings_and_errors(page):
+    data = dict(project="ui-test", status="live-with-usage", refreshedAt="2026-03-02T00:15:00Z",
+                monthlyEecuLimitHours=10_000, monthlyEecuUsageHours=0, monthlyEecuUsageAsOf="2026-03-01T09:00:00Z",
+                monthlyEecuCompletedHours=12.5, monthlyEecuCompletedThrough="2026-03-02T00:10:00Z",
+                tier={"name": "Partner", "source": "monthly_eecu_limit"},
+                rows=[{"name": "Monthly", "metric": "earthengine.googleapis.com/monthly_eecu_usage_time"},
+                      {"name": "BigQuery", "metric": "earthengine.googleapis.com/bigquery_slot_usage_time",
+                       "limit": "1260000 s{CPU}", "usageKnown": False}])
+    requests = []
+
+    def handle(route):
+        requests.append(route.request.post_data_json)
+        route.fulfill(json={"ok": True, "quota": data})
+
+    page.route("**/api/project/read", handle)
+    page.click("#quota-btn")
+    assert not requests and page.is_hidden("#quota-month")
+    page.click("#quota-refresh")
+    page.wait_for_selector('#quota-tier:text("Partner")')
+    assert requests == [dict(project="ui-test", family="quota", action="summary", params={})]
+    assert page.inner_text("#quota-tier") == "Partner" and not page.get_attribute("#quota-tier", "href")
+    assert page.get_attribute("#quota-manage", "href").endswith("/manage-tier?project=ui-test")
+    assert "新标签页" in page.get_attribute("#quota-manage", "aria-label")
+    assert page.locator("#basemap-source-link svg").count() == 0
+    assert page.inner_text("#quota-volume") == "0" and "10,000" in page.inner_text("#quota-left")
+    assert "350 槽小时" in page.inner_text("#quota-list")
+    assert "推测" not in page.inner_text(".bottom") and "Monthly" not in page.inner_text("#quota-list")
+    page.click("#quota-attribution")
+    assert "12.5" in page.inner_text("#quota-completed")
+    page.set_viewport_size({"width": 360, "height": 640})
+    page.click("#lang-btn")
+    assert page.inner_text("#quota-tier") == "Partner"
+    assert "new tab" in page.get_attribute("#quota-manage", "aria-label")
+    assert "350 slot-h" in page.inner_text("#quota-list")
+    assert page.evaluate("document.querySelector('.bottom-section').scrollWidth <= document.querySelector('.bottom-section').clientWidth")
+    data["monthlyEecuUsageHours"] = None
+    page.click("#quota-refresh")
+    page.wait_for_selector('#quota-left:text("No monthly quota reading")')
+    assert page.is_hidden("#quota-month-meter") and page.inner_text("#quota-volume") == "10,000"
+    data["project"] = "other-project"
+    page.click("#quota-refresh")
+    page.wait_for_selector('#quota-refresh-status:text("Refresh failed")')
+    assert page.inner_text("#quota-volume") == "10,000"
 
 
 def test_compare_restores_tiles_and_sampling_requires_a_click(page):

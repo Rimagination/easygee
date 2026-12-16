@@ -42,7 +42,6 @@ The following sources were reviewed on 2026-08-01.
 | gcloud beta quotas info list | https://docs.cloud.google.com/sdk/gcloud/reference/beta/quotas/info/list | Source for the preferred CLI path to list project quota values for `earthengine.googleapis.com`. |
 | Google Cloud CLI install quickstart | https://docs.cloud.google.com/sdk/docs/install-sdk | Source for the official Windows installer and post-install initialization guidance. |
 | Google Cloud CLI versioned archives | https://docs.cloud.google.com/sdk/docs/downloads-versioned-archives | Source for self-contained and bundled-Python archive installs that can be copied to a fixed local directory and used non-interactively. |
-| Cloud Monitoring quota metrics | https://docs.cloud.google.com/monitoring/alerts/using-quota-metrics | Source for recent quota usage metrics through the `consumer_quota` monitored resource. |
 | BigQuery raster data | https://docs.cloud.google.com/bigquery/docs/raster-data | Source for querying Earth Engine raster data from BigQuery with functions such as `ST_REGIONSTATS`. |
 | Client vs server | https://developers.google.com/earth-engine/guides/client_server | Core mental model for agent code: `ee.*` objects are server-side proxies; `getInfo()` blocks and should be used cautiously. |
 | Deferred execution | https://developers.google.com/earth-engine/guides/deferred_execution | Explains that computations are encoded and sent to Earth Engine only when results are requested or map tiles are displayed. |
@@ -50,7 +49,10 @@ The following sources were reviewed on 2026-08-01.
 | Debugging guide | https://developers.google.com/earth-engine/guides/debugging | Source for agent debugging tactics: inspect variables/layers, use `aside()`, test mapped functions on individual elements, and profile costly steps. |
 | Usage quotas | https://developers.google.com/earth-engine/guides/usage | Source for quota categories, request concurrency/rate behavior, batch tasks, fixed limits, and exponential backoff expectations. |
 | Noncommercial tiers | https://developers.google.com/earth-engine/guides/noncommercial_tiers | Source for Community, Contributor, and Partner noncommercial tier limits and monthly EECU-hour allowances. |
-| Earth Engine ProjectConfig REST resource | https://developers.google.com/earth-engine/reference/rest/v1/ProjectConfig | Source for documented project configuration fields; used to verify that tier-name display should be inferred from quota limits rather than assumed from a documented tier field. |
+| Earth Engine ProjectConfig REST resource | https://developers.google.com/earth-engine/reference/rest/v1/ProjectConfig | Documents registration state. Check the selected tier on the Earth Engine Manage Tier page. |
+| Cloud Monitoring quota metrics | https://docs.cloud.google.com/monitoring/alerts/using-quota-metrics | Project-scoped consumer quota measurements filtered by service and quota metric. |
+| Monitoring time series | https://docs.cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list | Newest-first samples and server-side aggregation. |
+| Earth Engine usage monitoring | https://developers.google.com/earth-engine/guides/monitoring_usage | Defines completed and in-progress compute metrics and their labels. |
 | Mapping over ImageCollections | https://developers.google.com/earth-engine/guides/ic_mapping | Source for mapped-function limitations: no external mutation, printing, or native `if`/`for` inside mapped functions. |
 | Reducer overview | https://developers.google.com/earth-engine/guides/reducers_intro | Establishes reducers as the aggregation primitive over time, space, bands, arrays, lists, and other structures. |
 | ImageCollection reductions | https://developers.google.com/earth-engine/guides/reducers_image_collection | Source for pixel-wise compositing/reduction over image collections. |

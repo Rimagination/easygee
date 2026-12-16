@@ -14,7 +14,7 @@ __EASYGEE_SHELL_CSS__
   <div class="app">
     <header class="topbar" aria-label="__EASYGEE_TITLE__ EE">
       <h1>__EASYGEE_TITLE__</h1>
-      <button class="logo-layer collapsed" id="active-layer-badge" type="button" title="Active layer" aria-label="Active layer" aria-haspopup="true" aria-expanded="false">
+      <button class="logo-layer collapsed" id="active-layer-badge" type="button" title="Active layer" aria-label="Active layer" aria-expanded="false">
         <span class="mark" aria-hidden="true">__EASYGEE_LOGO_MARK__</span>
         <span class="logo-layer-copy"><strong id="active-name"></strong><span id="active-dataset"></span></span>
       </button>
@@ -41,10 +41,10 @@ __EASYGEE_SHELL_CSS__
         <div class="basemap-source-row"><dt data-i18n="source.nativeZoom">Native zoom</dt><dd id="basemap-source-zoom"></dd></div>
         <div class="basemap-source-row"><dt data-i18n="source.attribution">Attribution</dt><dd id="basemap-source-attribution"></dd></div>
       </dl>
-      <a class="basemap-source-link" id="basemap-source-link" href="#" target="_blank" rel="noopener noreferrer"><span data-i18n="source.open">Open official source</span>__EASYGEE_ICON_EXTERNAL__</a>
+      <a class="basemap-source-link" id="basemap-source-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="source.open">Open official source</a>
     </section>
 
-    <nav class="tool-rail" aria-label="Map tools">
+    <nav class="tool-rail" data-i18n-label="tool.mapTools">
       <button class="icon-btn" id="data-btn" title="Add layers" aria-label="Add layers" data-i18n-title="tool.data">__EASYGEE_ICON_DATA__</button>
       <button class="icon-btn" id="upload-btn" title="Import file" aria-label="Import file" data-i18n-title="tool.upload">__EASYGEE_ICON_UPLOAD__</button>
       <button class="icon-btn" id="layers-btn" title="Layers" aria-label="Layers" data-i18n-title="tool.layers">__EASYGEE_ICON_LAYERS__</button>
@@ -54,28 +54,28 @@ __EASYGEE_SHELL_CSS__
       <div class="rail-break" aria-hidden="true"></div>
       <button class="icon-btn" id="basemap-btn" title="Basemap" aria-label="Basemap" data-i18n-title="tool.basemap">__EASYGEE_ICON_BASEMAP__</button>
       <button class="icon-btn quota-ready" id="quota-btn" title="Quota status" aria-label="Quota status" data-i18n-title="tool.quota">__EASYGEE_ICON_QUOTA__<span class="quota-indicator"></span></button>
-      <button class="icon-btn" id="drive-btn" title="Google Drive" aria-label="Google Drive" data-i18n-title="tool.drive">__EASYGEE_ICON_DRIVE__</button>
+      <a class="icon-btn" id="drive-btn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" title="Google Drive" aria-label="Google Drive">__EASYGEE_ICON_DRIVE__</a>
       <div class="rail-break" aria-hidden="true"></div>
       <button class="icon-btn" id="home-btn" title="Zoom to AOI" aria-label="Zoom to AOI" data-i18n-title="tool.home">__EASYGEE_ICON_HOME__</button>
       <button class="icon-btn" id="lang-btn" title="Switch language" aria-label="Switch language" data-i18n-title="tool.lang">__EASYGEE_ICON_LANGUAGE__<span class="lang-code" id="lang-code">中</span></button>
     </nav>
 
-    <aside class="upload-panel" aria-label="Import file">
+    <aside class="upload-panel" data-i18n-label="upload.title">
       <div class="panel-head">
         <div class="upload-title" data-i18n="upload.title">Import File</div>
         <button class="icon-btn panel-close" id="upload-close-btn" data-close-panel="upload-panel" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button>
       </div>
       <div class="upload-body">
-        <div class="upload-field-label" data-i18n="upload.sourceProjection">Source Projection</div>
+        <label class="upload-field-label" for="upload-projection" data-i18n="upload.sourceProjection">Source Projection</label>
         <p class="upload-note" data-i18n="upload.projectionHelp">For .shp files only. ZIP and GPKG auto-detect their projection.</p>
-        <select class="upload-select" id="upload-projection" aria-label="Source Projection">
+        <select class="upload-select" id="upload-projection">
           <option value="EPSG:4326">WGS 84 (EPSG:4326)</option>
           <option value="EPSG:3857">Web Mercator (EPSG:3857)</option>
           <option value="EPSG:4490">CGCS2000 (EPSG:4490)</option>
           <option value="EPSG:32650">WGS 84 / UTM zone 50N (EPSG:32650)</option>
         </select>
         <div class="upload-row">
-          <label class="upload-file-button" for="upload-file-input" data-i18n="upload.chooseFile">Choose File</label>
+          <button class="upload-file-button" type="button" id="upload-choose" aria-describedby="upload-file-name" data-i18n="upload.chooseFile">Choose File</button>
           <div class="upload-file-name" id="upload-file-name" data-i18n="upload.noFile">No file selected</div>
           <button class="upload-submit" id="upload-submit-btn" type="button" disabled>__EASYGEE_ICON_UPLOAD__<span data-i18n="upload.submit">Upload</span></button>
         </div>
@@ -86,7 +86,7 @@ __EASYGEE_SHELL_CSS__
       </div>
     </aside>
 
-    <aside class="panel left data-panel">
+    <aside class="panel left data-panel" data-i18n-label="panel.data">
       <div class="panel-head">
         <div class="panel-heading">
           <div class="panel-title" data-i18n="panel.data">Add Layers</div>
@@ -96,7 +96,7 @@ __EASYGEE_SHELL_CSS__
       </div>
       <div class="panel-body">
         <div class="catalog-shell">
-          <aside class="catalog-sidebar" aria-label="Catalog filters">
+          <aside class="catalog-sidebar" data-i18n-label="catalog.categories">
             <input class="search" id="category-search" placeholder="Filter options..." data-i18n-placeholder="placeholder.filterOptions">
             <div class="catalog-filter-title" data-i18n="catalog.categories">Categories</div>
             <div class="category-list" id="category-list"></div>
@@ -105,6 +105,8 @@ __EASYGEE_SHELL_CSS__
             <div class="catalog-search-row">
               <input class="search" id="dataset-search" placeholder="Search layers by name, category, or id" data-i18n-placeholder="placeholder.searchDatasets">
               <div class="type-chip-list" id="type-chip-list"></div>
+              <select id="catalog-type" data-i18n-label="catalog.allTypes"></select>
+              <select id="catalog-category" data-i18n-label="catalog.categories"></select>
             </div>
             <div class="dataset-toolbar">
               <span class="tag" id="catalog-count"></span>
@@ -117,7 +119,7 @@ __EASYGEE_SHELL_CSS__
       </div>
     </aside>
 
-    <aside class="basemap-panel">
+    <aside class="basemap-panel" data-i18n-label="panel.basemap">
       <div class="panel-head">
         <div class="panel-heading">
           <div class="panel-title" data-i18n="panel.basemap">Basemap</div>
@@ -137,7 +139,7 @@ __EASYGEE_SHELL_CSS__
           </summary>
           <form class="basemap-provider-auth-body" id="carto-form">
             <div class="basemap-provider-auth-row">
-              <input class="basemap-input code" id="carto-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" aria-label="CARTO API key" placeholder="CARTO API key" required>
+              <input class="basemap-input code" id="carto-key" type="password" maxlength="256" autocomplete="off" spellcheck="false" data-i18n-label="basemap.cartoAccess" placeholder="CARTO API key" required>
               <button class="basemap-form-button primary" type="submit" data-i18n="basemap.tiandituKeyApply">Apply</button>
             </div>
             <div class="basemap-provider-auth-help"><span data-i18n="basemap.cartoHelp">Used until this page is reloaded.</span> <a href="https://carto.com/basemaps/apikey/" target="_blank" rel="noopener noreferrer" data-i18n="basemap.tiandituKeyLink">Get a key</a></div>
@@ -204,7 +206,7 @@ __EASYGEE_SHELL_CSS__
       </div>
     </aside>
 
-    <aside class="panel left layers-panel">
+    <aside class="panel left layers-panel" data-i18n-label="panel.layers">
       <div class="panel-head"><div class="panel-title" data-i18n="panel.layers">Layers</div><span class="tag" id="layer-count"></span><button class="icon-btn panel-close mobile-only" data-close-panel="layers-panel" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button></div>
       <div class="panel-body">
         <div class="project-tabs" role="group" aria-label="Earth Engine">
@@ -220,7 +222,7 @@ __EASYGEE_SHELL_CSS__
               <option value="swipe" data-i18n="project.swipe">Swipe</option>
               <option value="time" data-i18n="project.time">Timeline</option>
             </select>
-            <input type="range" id="compare-range" min="0" max="100" value="50" aria-label="Position" hidden>
+            <input type="range" id="compare-range" min="0" max="100" value="50" data-i18n-label="project.position" hidden>
             <div class="project-note" id="compare-label" role="status" hidden></div>
           </div>
           <div class="section-title" data-i18n="section.layerStack">Layer Stack</div>
@@ -229,9 +231,9 @@ __EASYGEE_SHELL_CSS__
         <div id="project-browser" hidden>
           <div class="project-note" id="project-context"></div>
           <form id="project-form">
-            <input id="project-parent" aria-label="Asset folder ID" autocomplete="off" spellcheck="false">
+            <input id="project-parent" data-i18n-label="project.folder" autocomplete="off" spellcheck="false">
             <div class="project-row">
-              <input id="project-query" type="search" aria-label="Filter" autocomplete="off">
+              <input id="project-query" type="search" data-i18n-label="project.filter" autocomplete="off">
               <button class="project-link" id="project-refresh" data-i18n="project.refresh">Refresh</button>
             </div>
           </form>
@@ -249,7 +251,7 @@ __EASYGEE_SHELL_CSS__
     </aside>
 
     <main class="map-wrap">
-      <div id="map"></div>
+      <div id="map" role="region" data-i18n-label="tool.map"></div>
       <div class="map-credits" id="map-credits" hidden>
         <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
         <a id="carto-credit" target="_blank" rel="noopener noreferrer" href="https://carto.com/attributions" hidden>© CARTO</a>
@@ -271,7 +273,7 @@ __EASYGEE_SHELL_CSS__
       <div class="mode-chip" id="mode-chip" role="status"></div>
     </div>
 
-    <aside class="panel right">
+    <aside class="panel right" data-i18n-label="panel.inspector">
       <div class="panel-head"><div class="panel-title" data-i18n="panel.inspector">Inspector</div><span class="tag" id="click-state">idle</span><button class="icon-btn panel-close mobile-only" data-close-panel="right" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button></div>
       <div class="panel-body">
         <section class="right-card">
@@ -285,7 +287,7 @@ __EASYGEE_SHELL_CSS__
         <section class="right-card" id="pixel-tools">
           <div class="project-row">
             <button class="project-link" id="pixel-read" data-i18n="project.pixel" disabled>Sample layer</button>
-            <label><input id="pixel-scale" type="number" value="30" min="1" max="100000" aria-label="Scale"> m</label>
+            <label><input id="pixel-scale" type="number" value="30" min="1" max="100000" data-i18n-label="project.scale"> m</label>
           </div>
           <div class="project-note" id="pixel-result" role="status"></div>
         </section>
@@ -317,17 +319,40 @@ __EASYGEE_SHELL_CSS__
       </div>
     </aside>
 
-    <footer class="bottom">
+    <footer class="bottom" data-i18n-label="bottom.project">
       <section class="bottom-section">
         <div class="quota-head">
           <div>
             <div class="bottom-title" data-i18n="bottom.project">Quotas</div>
             <div class="quota-project" id="quota-project"></div>
-            <div class="quota-tier" id="quota-tier"></div>
           </div>
+          <button type="button" class="quota-link-mini" id="quota-refresh" data-i18n="quota.refresh">Refresh</button>
           <a class="quota-link-mini" id="quota-link" target="_blank" rel="noreferrer" data-i18n="link.quota">Console</a>
           <button class="icon-btn panel-close" data-close-panel="bottom" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button>
         </div>
+        <div id="quota-refresh-status" role="status"></div>
+        <section id="quota-month" hidden>
+          <div class="quota-month-line">
+            <strong id="quota-period"></strong>
+            <span id="quota-tier" hidden></span>
+          </div>
+          <div class="quota-month-line">
+            <div><strong id="quota-volume"></strong><span id="quota-total"></span></div>
+            <span id="quota-percent"></span>
+          </div>
+          <div class="quota-meter" id="quota-month-meter" aria-hidden="true"><span></span></div>
+          <div class="quota-month-line" id="quota-month-meta">
+            <span id="quota-left"></span><span id="quota-asof"></span>
+          </div>
+          <details id="quota-sources">
+            <summary id="quota-attribution"></summary>
+            <div id="quota-reading"></div>
+            <div id="quota-limit-source"></div>
+            <div id="quota-completed"></div>
+            <div data-i18n="quota.metricNote"></div>
+            <a id="quota-manage" class="quota-link-mini" rel="noopener noreferrer" target="_blank" data-i18n="quota.manage">View tier in Google Cloud</a>
+          </details>
+        </section>
         <div class="quota-stat-grid">
           <div class="quota-stat"><span data-i18n="quota.items">Quota items</span><strong id="quota-count">0</strong></div>
           <div class="quota-stat"><span data-i18n="quota.measured">Measured</span><strong id="quota-used-summary">-</strong></div>

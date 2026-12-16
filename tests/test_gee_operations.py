@@ -225,6 +225,23 @@ def test_browser_adapter_restricts_action_and_project(tmp_path, monkeypatch):
             serve_map_preview.project_read(tmp_path, {**args, **bad})
 
 
+def test_browser_quota_summary_reads_only_the_active_project(monkeypatch):
+    import create_map_console
+    build = Mock(return_value={"project": PROJECT, "status": "live-limit-only", "warnings": ["private"]})
+    monkeypatch.setattr(create_map_console, "build_quota_state", build)
+    args = dict(project=PROJECT, action="summary")
+    data = gee_ops.run("quota", args, browser=True)
+    assert data["quota"]["project"] == PROJECT and "warnings" not in data["quota"]
+    build.assert_called_once_with(PROJECT, include_usage=True, no_live=False, minutes=60)
+    for override in ({"apply": True}, {"params": {"project": "other-project"}}, {"account": "test"}):
+        with pytest.raises(InputError):
+            gee_ops.run("quota", {**args, **override}, browser=True)
+    build.return_value = {"status": "default-only", "project": PROJECT}
+    with pytest.raises(InputError):
+        gee_ops.run("quota", args, browser=True)
+    gee_ops.initialize.assert_not_called()
+
+
 def test_local_ingest_preview_is_bounded_and_no_overwrite(tmp_path, monkeypatch):
     root = tmp_path / "imports"
     root.mkdir()

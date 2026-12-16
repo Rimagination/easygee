@@ -62,7 +62,7 @@ EasyGEE checks for reusable results first. For this request, it suggests a table
 - Search 5,000+ official and community GEE records by dataset id, name, theme, or bilingual task, with provenance, deprecation, and match evidence in the ranking.
 - Turn an outcome into role-based data bundles—for example flood event, historical baseline, terrain, rainfall, and population/building exposure—and compare or verify candidates before coding.
 - Standardize Earth Engine / geemap authorization without exposing OAuth tokens, verification codes, credential files, or service account keys.
-- Read live monthly limits in EECU-hours. The Map Console lists monthly compute first and shows all quotas. Missing usage samples stay unknown.
+- Refresh the monthly EECU limit, quota band and timestamped usage in the Map Console. Expand the sources to inspect completed requests separately or check the registered tier in Google Cloud. A missing quota reading leaves only the limit visible. [Measurement details](./skills/easygee/references/quota-monitoring.md)
 - Use [gee-partner](./skills/gee-partner/SKILL.md) to draft, revise, or renew Partner Tier applications from research outputs, code, and usage records. It asks for missing facts and requires approval before submission.
 - Generate a persistent EasyGEE Map Console for AOI drawing, layer overlays, configurable basemaps, and visual QA; restore map views, favorites, custom sources, and recent layers per local user and project.
 - Connect XYZ, TMS, ArcGIS, WMS, WMTS, raster PMTiles, and COG sources, including Tianditu vector, imagery, and terrain presets; promote basemaps to normal layers for ordering, visibility, and opacity controls.
