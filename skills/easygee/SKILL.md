@@ -38,6 +38,13 @@ the reference named for the task.
   `cacheDir`; gcloud `EASYGEE_GCLOUD_ROOT` (default
   `%LOCALAPPDATA%\EasyGEE\tools\google-cloud-sdk`).
 
+## Partner Tier applications
+
+For a noncommercial Earth Engine Partner Tier application, rejection,
+verification request, renewal, or approval notice, use the sibling
+[gee-partner skill](../gee-partner/SKILL.md) directly. For a quota or
+usage lookup alone, use the quota monitoring route below.
+
 ## First Steps
 
 1. Route interaction intent (`compute_first` / `map_first` / `mixed`) with

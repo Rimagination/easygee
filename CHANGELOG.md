@@ -4,6 +4,9 @@
 
 ### Added
 
+- `gee-partner` is a standalone skill in EasyGEE for noncommercial Earth
+  Engine Partner Tier applications, revisions, verification and renewals.
+  It builds English answers from research evidence and quota records.
 - `scripts/install.py`: one cross-platform installer that creates a shared
   Python environment, records it as `pythonPath` in settings.json, and
   registers EasyGEE with Codex, Claude Code, Qoder, or any `--skills-dir`;
@@ -33,8 +36,8 @@
 - GeoMaster and GEE Growth Diary moved to `extras/` and are read on demand by
   the easygee skill instead of being registered as separate skills.
 - The nested GeoAI entry is `geoai-with-python/README.md`, so the plugin
-  registers only the top-level EasyGEE and multimodal vector skills.
-- Both plugin manifests use version `0.4.2` so existing `0.4.1` installations
+  registers only the top-level EasyGEE, Partner Tier and multimodal vector skills.
+- Both plugin manifests use version `0.5.0` so existing installations
   receive the updated bundle through native host updates.
 - Map Console HTML, CSS, and JavaScript moved from `create_map_console.py`
   into `skills/easygee/assets/map-console/`; generated pages are unchanged.

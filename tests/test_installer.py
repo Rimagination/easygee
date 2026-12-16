@@ -214,6 +214,7 @@ def test_dry_run_does_not_execute_hosts_or_write_configs(isolated: Path, monkeyp
 
 def test_registered_skills_are_top_level_only() -> None:
     skills = ROOT / "skills"
+    assert skills / "gee-partner" in installer.skill_dirs()
     assert sorted(skills.rglob("SKILL.md")) == sorted(skills.glob("*/SKILL.md"))
 
 

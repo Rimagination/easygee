@@ -110,6 +110,11 @@ def test_mcp_resources_expose_skill_docs(tmp_path: Path) -> None:
     uris = {item["uri"] for item in listed[1]["result"]["resources"]}
     skill_uri = "easygee://docs/skills/easygee/SKILL.md"
     assert skill_uri in uris
+    assert {
+        "easygee://docs/skills/gee-partner/SKILL.md",
+        "easygee://docs/skills/gee-partner/references/writing.md",
+        "easygee://docs/skills/gee-partner/references/cases.md",
+    } <= uris
     assert any(uri.startswith("easygee://docs/extras/") for uri in uris)
 
     requests = lines(

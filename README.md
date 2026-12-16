@@ -21,6 +21,7 @@ EasyGEE 把 Google Earth Engine、geemap、GeoMaster 方法知识和本地浏览
 - 把完整任务拆成数据角色组合，例如洪水风险的灾情、长期基线、地形、降雨和人口/建筑暴露，并支持候选比较与最终资产核验。
 - 标准化 Earth Engine / geemap 授权流程，不暴露 OAuth token、验证码、凭据文件或 service account key。
 - 查询 Earth Engine 项目配额和用量，并把结果转成 Agent 可读的摘要。
+- 用 [gee-partner](./skills/gee-partner/SKILL.md) 从已有论文、代码、成果和用量记录起草 Partner Tier 英文申请，支持拒后重申、补件与续期。只追问缺少的关键信息，提交前由申请人确认。
 - 生成可持久化的 EasyGEE 地图工作台（Map Console），用于 AOI 绘制、图层叠加、底图配置和视觉检查；地图视图、收藏、自定义底图与近期图层按本机用户和项目恢复。在 EasyGEE 语境下，“打开地图”“地图工作台”和“地图控制台”都指向它。
 - 支持 XYZ、TMS、ArcGIS、WMS、WMTS、栅格 PMTiles 与 COG 数据源，并内置天地图矢量、影像和地形预设；底图可叠加到图层后调整顺序、可见性和不透明度。
 - 使用 HTTP Range、会话缓存和按需加载的 MapLibre WebGL 引擎加速 PMTiles/COG，并只向 Agent 同步精简性能摘要，影像字节与瓦片日志留在本地数据平面。
@@ -47,6 +48,7 @@ easygee/
 │   │   ├── references/  # 按需读取的方法资料
 │   │   ├── assets/      # 地图工作台前端模板
 │   │   └── scripts/     # 数据检索、任务路由、案例和离线评测
+│   ├── gee-partner/     # 非商业 Partner Tier 申请、重申与续期
 │   └── multimodal-geo-vector/ # 影像标注转 CRS 矢量
 ├── extras/
 │   ├── geomaster/       # 本地 GIS 与遥感方法知识（由 easygee 按需读取）
@@ -124,6 +126,8 @@ MCP 工具审批沿用各 Agent Host 的设置。GEE 请求、配额消耗与本
 把 Sentinel-2 真彩色和 NDVI 叠加到地图上，我想在浏览器里检查云和植被情况
 
 查看我的 Earth Engine 项目配额、用量层级和剩余额度
+
+根据我的研究资料和上次拒信，重写 GEE Partner 申请的英文影响说明与技术理由，只问缺失的关键信息
 
 帮我把当前 AOI 的 NDVI 结果导出到 Google Drive，并告诉我导出参数是否合理
 

@@ -21,6 +21,7 @@ EasyGEE packages Google Earth Engine, geemap, GeoMaster method knowledge, and a 
 - Turn an outcome into role-based data bundles—for example flood event, historical baseline, terrain, rainfall, and population/building exposure—and compare or verify candidates before coding.
 - Standardize Earth Engine / geemap authorization without exposing OAuth tokens, verification codes, credential files, or service account keys.
 - Query Earth Engine quota limits and usage as agent-readable summaries.
+- Use [gee-partner](./skills/gee-partner/SKILL.md) to draft, revise, or renew Partner Tier applications from research outputs, code, and usage records. It asks for missing facts and requires approval before submission.
 - Generate a persistent EasyGEE Map Console for AOI drawing, layer overlays, configurable basemaps, and visual QA; restore map views, favorites, custom sources, and recent layers per local user and project.
 - Connect XYZ, TMS, ArcGIS, WMS, WMTS, raster PMTiles, and COG sources, including Tianditu vector, imagery, and terrain presets; promote basemaps to normal layers for ordering, visibility, and opacity controls.
 - Accelerate PMTiles and COG access with HTTP Range requests, session caches, and a lazy MapLibre WebGL engine while keeping imagery bytes and tile logs out of agent context.
@@ -47,6 +48,7 @@ easygee/
 │   │   ├── references/  # method references read on demand
 │   │   ├── assets/      # Map Console front-end templates
 │   │   └── scripts/     # catalog search, task routing, cases, and offline evaluation
+│   ├── gee-partner/     # Partner Tier applications, revisions, and renewals
 │   └── multimodal-geo-vector/ # imagery annotations to CRS-aware vectors
 ├── extras/
 │   ├── geomaster/       # Local GIS and remote-sensing knowledge (read on demand by easygee)
@@ -124,6 +126,8 @@ Compare COPERNICUS/DEM/GLO30_2024_1 with USGS/SRTMGL1_003 and verify the final i
 Add Sentinel-2 true color and NDVI layers to the map so I can inspect clouds and vegetation in the browser.
 
 Show my Earth Engine project quota, usage tier, and remaining capacity.
+
+Revise my GEE Partner application using my research files and rejection letter. Draft the impact and technical answers and ask only for missing facts.
 
 Export NDVI for the current AOI to Google Drive and check whether the export parameters make sense.
 

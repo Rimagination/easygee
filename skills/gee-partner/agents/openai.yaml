@@ -1,0 +1,4 @@
+interface:
+  display_name: "GEE Partner 申请助手"
+  short_description: "从已有研究资料撰写英文申请，复盘拒信并补齐重申或续期证据"
+  default_prompt: "请用 $gee-partner 根据我已有的研究资料和申请记录写好 Earth Engine Partner 申请，只问我无法从资料确认的关键信息。"
