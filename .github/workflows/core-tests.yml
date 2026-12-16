@@ -15,7 +15,8 @@ jobs:
         include:
           - os: windows-latest
             python: '3.12'
-          - os: ubuntu-latest
+          # setup-python has 3.9 builds for Ubuntu 24.04, but not 26.04.
+          - os: ubuntu-24.04
             python: '3.9'
     runs-on: ${{ matrix.os }}
     env:
