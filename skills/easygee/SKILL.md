@@ -22,7 +22,7 @@ for a requested Earth Engine implementation.
 | Find, verify, migrate a dataset or check official updates | [gee-catalog](../gee-catalog/SKILL.md) |
 | Browse, import, organize or share assets | [gee-assets](../gee-assets/SKILL.md) |
 | Inspect or cancel a live operation | [gee-tasks](../gee-tasks/SKILL.md) |
-| Export images, recover a batch or verify local files | [gee-download](../gee-download/SKILL.md) |
+| Pick an output for a bandwidth or quota budget, fetch pixels, recover exports | [gee-download](../gee-download/SKILL.md) |
 | Map, sample, compare, draw an AOI | [gee-map](../gee-map/SKILL.md) |
 | Credentials, projects, permissions, EE code or errors | [gee-doctor](../gee-doctor/SKILL.md) |
 | Usage, limits and workload history | [gee-quota](../gee-quota/SKILL.md) |

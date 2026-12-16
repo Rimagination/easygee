@@ -168,6 +168,8 @@ def test_mcp_project_tools_share_a_preview_boundary(tmp_path: Path) -> None:
         ("easygee_download", {"action": "submit", "params": {"images": ["DEMO/ONE"], "scale": 10, "bbox": [1, 2, 3, 4]}}),
         ("easygee_doctor", {"action": "explain", "params": {"text": "403 token=secret"}}),
         ("easygee_catalog", {"action": "inspect", "params": {"target": "COPERNICUS/S2_SR"}}),
+        ("easygee_download", {"action": "advise", "params": {"goal": "samples", "priority": "quota"}}),
+        ("easygee_download", {"action": "points", "params": {"image":"DEMO/ONE", "points":[[10,20]], "bands":["b"]}}),
     ]
     calls = [{"jsonrpc": "2.0", "id": i, "method": "tools/call", "params":
               {"name": name, "arguments": {"project": "demo-project", **args}}}
@@ -181,3 +183,5 @@ def test_mcp_project_tools_share_a_preview_boundary(tmp_path: Path) -> None:
     assert all(row["preview"] for row in rows[:3])
     assert rows[3]["diagnosis"]["code"] == "access"
     assert rows[4]["migration"]["candidate"] == "COPERNICUS/S2_SR_HARMONIZED"
+    assert rows[5]["offline"] and rows[5]["route"] == "table"
+    assert rows[6]["preview"] and rows[6]["unique_points"] == 1

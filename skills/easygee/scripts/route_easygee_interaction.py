@@ -220,8 +220,8 @@ def support_route(text: str) -> Route | None:
         topic, artifact, action = "gee-doctor", "diagnosis", "Use easygee_doctor to diagnose access, API or code without running supplied code."
     elif hits(text, ("导出任务", "云任务", "取消任务", "任务列表", "任务状态", "任务队列", "任务失败", "task status", "cancel task", "operations")):
         topic, artifact, action = "gee-tasks", "operations", "Use easygee_tasks for live state. Only retry reproducible failed jobs with easygee_download."
-    elif hits(text, ("下载", "断点续传", "断点续跑", "批量导出", "重试导出", "download", "batch export", "resume export")):
-        topic, artifact, action = "gee-download", "export_plan", "Use easygee_download for image plans and verified Drive downloads."
+    elif hits(text, ("下载", "直下", "样点取值", "提取样点", "样点表", "sample points", "节省流量", "省流量", "省额度", "省算力", "断点续传", "断点续跑", "批量导出", "重试导出", "download", "batch export", "resume export", "save bandwidth")):
+        topic, artifact, action = "gee-download", "export_plan", "Use gee-download and easygee_download advise first. Reuse verified outputs, choose the smallest useful result and distinguish transfer from EECU."
     elif hits(text, ("资产", "asset", "asset manager", "收藏夹", "上传到gee")):
         topic, artifact, action = "gee-assets", "assets", "Use easygee_assets. Inspect the project and preview changes before applying."
     elif hits(text, ("quota", "eecu", "tier", "配额", "额度", "用量", "项目等级", "项目层级", "算力")):

@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 - 2026-12-16
+
+### Download planning
+
+- Choose the smallest useful output, reuse verified results and distinguish raw sample size, actual transfers and EECU. Estimate compute only from comparable measurements.
+- Request a CSV of up to 1,000 sites or retrieve native pixels using lossless ZIP or array transport. Verify per-band values and validity masks. Resume by asset revision and tile checksum. Large jobs retain the Drive workflow.
+- Credit the GeeZip design inspiration in both READMEs and record the independent implementation in the source notes.
 
 ### Earth Engine project workflows
 
@@ -9,7 +15,6 @@
 - Track image exports with project-scoped records and resumable request IDs. Verify Drive bytes and MD5, and optionally combine aligned shards with rasterio.
 - Show assets, live tasks and local jobs in the existing layer drawer. Add temporary raster swipe, timeline, explicit pixel sampling and a partial monthly batch readout.
 - Distinguish local defaults, authenticated requests, observed batch usage and verified files. No new background cloud polling.
-
 
 ### Map Console
 

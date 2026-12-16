@@ -1,4 +1,4 @@
 interface:
   display_name: "EasyGEE Download"
-  short_description: "Plan and recover Earth Engine exports and verify Drive GeoTIFFs"
-  default_prompt: "使用 $gee-download 规划 GEE 影像批量导出，核验 Google Drive 下载。"
+  short_description: "Choose an Earth Engine delivery path for your time, quota and data needs"
+  default_prompt: "使用 $gee-download 先检查已有结果，结合可用配额和流量选择合适的下载方式。"

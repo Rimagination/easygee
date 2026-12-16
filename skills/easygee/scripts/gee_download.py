@@ -11,7 +11,7 @@ from gee_common import (asset_id, diagnose, directory, integer, numeric, operati
                         project_id, require, write_json)
 from gee_tasks import operation
 
-ACTIONS = ("plan", "submit", "jobs", "status", "resume", "retry", "fetch", "mosaic", "handoff")
+ACTIONS = ("advise", "points", "direct", "plan", "submit", "jobs", "status", "resume", "retry", "fetch", "mosaic", "handoff")
 
 
 def plan(project, p, account=None):
@@ -133,6 +133,15 @@ def read_job(path, project, account, record=None):
 
 
 def downloads(project, account, action, p, apply, connect):
+    if action == "advise":
+        from gee_delivery import advise
+        return advise(p)
+    if action == "points":
+        from gee_points import points
+        return points(project, account, p, apply, connect)
+    if action == "direct":
+        from gee_direct import direct
+        return direct(project, account, p, apply, connect)
     folder = directory(project) / "jobs"
     if action == "jobs":
         from gee_files import location
@@ -182,6 +191,14 @@ def downloads(project, account, action, p, apply, connect):
             selected = integer(p.get("index", 0), 0, len(record["items"])-1)
     if action == "plan" or not apply:
         result = {"preview": True, "limit": limit, "selected_index": selected, **record}
+        if action in ("plan", "submit"):
+            from gee_delivery import advise
+            spec = record["spec"]
+            result["delivery"] = advise({"goal": "pixels", "bbox": spec["bbox"], "scale": spec["scale"],
+                                         "image_count": len(spec["images"]), "band_count": len(spec["bands"]) or None})
+            result["delivery"]["route"] = "drive"
+            result["delivery"].pop("suggested_transport", None)
+            result["delivery"]["checks"] = ["Check queue and quota before submitting. Inspect one output before the next batch."]
         if action in ("fetch", "mosaic"):
             from gee_files import location
             result["output_directory"] = str(location(record))

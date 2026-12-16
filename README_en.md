@@ -21,7 +21,7 @@
 | Search catalogs, verify bands and check migrations | [gee-catalog](./skills/gee-catalog/SKILL.md) |
 | Browse, pin, ingest, organize and share assets | [gee-assets](./skills/gee-assets/SKILL.md) |
 | Inspect live operations, diagnose failures and request cancellation | [gee-tasks](./skills/gee-tasks/SKILL.md) |
-| Export images in batches, resume Drive transfers and verify shards | [gee-download](./skills/gee-download/SKILL.md) |
+| Budget a request, fetch native pixels or batch exports to Drive | [gee-download](./skills/gee-download/SKILL.md) |
 | Draw an AOI, compare layers, browse dates and sample pixels | [gee-map](./skills/gee-map/SKILL.md) |
 | Check identities, permissions and code, convert simple EE snippets | [gee-doctor](./skills/gee-doctor/SKILL.md) |
 | Check quota and partial batch history | [gee-quota](./skills/gee-quota/SKILL.md) |
@@ -33,8 +33,25 @@ Describe the Earth Engine operation and EasyGEE selects the relevant skill. Chec
 ### Everyday workflows
 
 - **Projects and assets** Check the active project and identity. Use the Layers drawer to browse folders, image collections and known shared paths. Preview asset changes before applying them.
-- **Tasks and delivery** Keep cloud status separate from local jobs. Export explicit image IDs using a bounding box and scale. Resume Drive downloads, verify size and MD5, and optionally combine aligned shards with `rasterio`.
+- **Tasks and delivery** Reuse matching results first. Download small areas on the native grid or batch larger exports to Drive, resume transfers and verify size and MD5.
 - **Maps and usage** Swipe the top two visible rasters, browse dates and explicitly sample a point. A subtotal from recent visible batch jobs cannot establish remaining project quota.
+
+### Choose what to download
+
+> I need band values for 400 sites and have little project quota left. What should I export?
+
+EasyGEE checks for reusable results first. For this request, it suggests a table with the required fields and a separate check of project usage. For a coverage check, start with a map. Request a raster when you need the actual pixels.
+
+| Priority | How EasyGEE handles it |
+| --- | --- |
+| Limited bandwidth | `advise` estimates raw volume offline. Selecting two of six equal-width bands on one grid gives one third as many samples. Actual transfer also depends on masks and encoding. |
+| Limited EECU | Keep transfer and computation separate. Only extrapolate EECU-hours from a comparable measured task. Leave missing usage unknown. |
+| Native pixels over a small area | `direct` reads metadata first. After approval it requests selected bands, checks samples and per-band validity masks block by block, and returns a GeoTIFF per band. |
+| Multiple years or large regions | Check one representative result before scaling up. Reuse completed exports and resume interrupted transfers. |
+
+`points` returns a CSV for up to 1,000 locations, preserving duplicates, blanks and actual zeros. Direct downloads and local mosaics need `rasterio`. Direct downloads snap bounding rectangles outwards to native grid edges.
+
+**Bandwidth and latency can favor different choices.** For a 512 × 512 pixel window of [JRC Global Surface Water](https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater) near Kunming, two bands via ZIP used 68,112 response bytes including the address response, 91.3% less than the same bands via array. In a separate seven-band check, all valid values and validity masks matched. ZIP took 7.61 seconds and array took 5.42 seconds. This single observation cannot establish general compression or EECU savings. [Measurements and data credit](./skills/easygee/references/download-benchmark.md) · [Pekel et al., 2016](https://doi.org/10.1038/nature20584)
 
 [Tool arguments, scope and handoff](./skills/easygee/references/operations.md)
 
@@ -182,7 +199,9 @@ GeoMaster is bundled as a skill snapshot rather than a nested git checkout. This
 
 ## Acknowledgements
 
-EasyGEE distills patterns from many open geospatial resources and projects. Special thanks to:
+**Inspiration for download planning** — [Yi Qiu's article on GeeZip](https://mp.weixin.qq.com/s?__biz=MzU3MTU5NDI2OQ%3D%3D&mid=2247483751&idx=1&sn=101197ab78ab14ad79d6ea62a28b11c9) (一秋, 八月一秋, 15 September 2026) and the [GeeZip project](https://github.com/xulogin/GeeZip/tree/8b55dd0f9a22d2396de0184fc278430a61ad6940) inspired us to identify avoidable transfers before downloading. EasyGEE applies that idea when selecting an output, choosing bands and estimating resource needs. We implemented native-grid downloads independently, without incorporating GeeZip code, models or weights.
+
+Other sources and implementation references follow.
 
 - [Google Earth Engine documentation](https://developers.google.com/earth-engine) for authentication, initialization, quotas, exports, the client/server model, and remote-sensing workflow guidance.
 - [Earth Engine Data Catalog](https://developers.google.com/earth-engine/datasets/) and the [Earth Engine STAC Catalog](https://storage.googleapis.com/earthengine-stac/catalog/catalog.json) as the main sources for dataset discovery and dataset detail cards.

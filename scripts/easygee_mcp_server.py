@@ -298,10 +298,14 @@ def _run_script(script: str, args: list[str], timeout: int = 120, *, needs_ee: b
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
     python = _script_python(needs_ee=needs_ee)
-    if script == "gee_ops.py" and args == ["download"] and stdin and json.loads(stdin).get("action") == "mosaic":
+    if script == "gee_ops.py" and args == ["download"] and stdin:
         # The local GIS runtime may be different from the configured Earth Engine interpreter.
         from importlib.util import find_spec
-        if find_spec("rasterio") is not None:
+        action = json.loads(stdin).get("action")
+        if action == "advise" or (action == "mosaic" and find_spec("rasterio") is not None):
+            python = sys.executable
+        elif (action == "direct" and find_spec("rasterio") and find_spec("ee")
+              and not os.environ.get("EASYGEE_PYTHON")):
             python = sys.executable
     proc = subprocess.run(
         [python, str(script_path), *args],

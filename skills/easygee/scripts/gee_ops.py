@@ -28,7 +28,13 @@ HELP = {
               "info/permissions take target. Changes take target or items[] with target, source for copy/move, "
               "member for share_reader or gs:// uri and kind for ingest. Optional file relative to EASYGEE_IMPORT_DIR or workspace/imports stages a local upload. No deletion or overwrite.",
     "tasks": "Read live operations. List filters: state, query, offset, limit. Status/cancel require full operation name in name.",
-    "download": "Drive GeoTIFF exports. Plan/submit with images[] or pattern containing {year} plus start_year/end_year, "
+    "download": "Start with offline advise: goal preview/samples/table/reuse/pixels, priority balanced/transfer/quota/time, "
+                "optional bbox, scale, pixels_per_image, image_count, band_count, source_band_count, bytes_per_sample, "
+                "budget_mib, remaining_eecu_hours, pilot_bytes, pilot_eecu_seconds and reuse_verified. "
+                "points takes image, bands[], points [[longitude,latitude],...] for a CSV of 1–1000 sites. "
+                "direct takes image, bands[], bbox on its native grid and optional transport (auto, zip or array). "
+                "Preview reads metadata, apply downloads verified GeoTIFFs. "
+                "Drive plan/submit with images[] or pattern containing {year} plus start_year/end_year, "
                 "bbox [W,S,E,N], scale, optional bands, folder, crs, file_dimensions, max_pixels. "
                 "Use job for status, resume, retry failed only, handoff, fetch or mosaic (zero-based index). limit 1-10 submissions.",
     "doctor": "Check project, list gcloud accounts, switch local default, probe access (optional target), "
@@ -36,10 +42,11 @@ HELP = {
     "catalog": "Inspect cached target ID and migration notes, verify bands live, refresh official catalog or check official page changes.",
     "quota": "Partial batch EECU history grouped by end date and workload. Supply UTC month YYYY-MM and optional budget_hours, warn_percent.",
 }
-NO_PROJECT = {"doctor": ("accounts", "project", "api", "explain", "review", "to_python", "to_js"),
+NO_PROJECT = {"download": ("advise",),
+              "doctor": ("accounts", "project", "api", "explain", "review", "to_python", "to_js"),
               "catalog": ("inspect", "updates", "refresh")}
 WRITES = {"assets": gee_assets.CHANGES, "tasks": ("cancel",), "doctor": ("switch",),
-          "download": ("submit", "resume", "retry", "mosaic", "fetch")}
+          "download": ("direct", "points", "submit", "resume", "retry", "mosaic", "fetch")}
 BROWSER = {"assets": {"list", "quota", "favorites"}, "tasks": {"list"}, "download": {"jobs"},
            "quota": {"history"}, "map": {"pixel"}}
 

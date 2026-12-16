@@ -24,7 +24,7 @@ the current project. Each new tool maps to the family after `easygee_`.
 | `doctor` | `project`, `accounts`, `probe`, `api`, `review`, `explain`, `to_js`, `to_python` | `switch` |
 | `assets` | `roots`, `list`, `info`, `quota`, `permissions`, `favorites` | `pin`, `unpin`, `mkdir`, `collection`, `copy`, `move`, `ingest`, `share_reader` |
 | `tasks` | `list`, `status` | `cancel` |
-| `download` | `plan`, `jobs`, `status`, `handoff` | `submit`, `resume`, `retry`, `fetch`, `mosaic` |
+| `download` | `advise`, `plan`, `jobs`, `status`, `handoff` | `points`, `direct`, `submit`, `resume`, `retry`, `fetch`, `mosaic` |
 | `quota` | `history` | None |
 
 Preview changes with `apply` omitted. Compare the scope with what the user
@@ -33,6 +33,54 @@ New external sharing, cloud writes, cancellation and cost-bearing operations
 require user authorization. Never request tokens or credential file contents.
 The browser exposes an allowlist of read operations through `/api/project/read`.
 The agent runs project changes separately.
+
+## Delivery planning
+
+`easygee_download` accepts an offline `advise` call with no project. For example,
+the following request estimates the number of samples for five more images.
+
+```json
+{"action":"advise","params":{"goal":"pixels","priority":"quota","image_count":5,"pixels_per_image":1000000,"band_count":2,"bytes_per_sample":2}}
+```
+
+Use `pixels_per_image` for a known grid, or `bbox` with `scale` for a rough
+spherical-area approximation. Only pass `pilot_bytes` and `pilot_eecu_seconds`
+when measured for one comparable unit. The count excludes completed units.
+`budget_mib` uses 1,048,576 bytes per MiB. `remaining_eecu_hours` needs a verified
+remaining budget. These advisory estimates never change or submit a request.
+
+Use `points` for a table from one image on a common grid. Preview runs locally.
+Applying the request sends the unique coordinates and row numbers to EE.
+The CSV preserves input order, duplicates and zero values. Empty fields indicate
+masked or out-of-footprint locations. The limit is 1,000 locations per call.
+
+```json
+{"action":"points","project":"demo-project","params":{"image":"USGS/SRTMGL1_003","bands":["elevation"],"points":[[110.01,30.01],[110.02,30.02]]}}
+```
+
+For a single image, preview the native grid with the following request after
+selecting a project. This reads metadata. With explicit authorization, apply
+the same request to retrieve pixels. Optional `transport=array` uses
+[computePixels](https://developers.google.com/earth-engine/reference/rest/v1/projects.image/computePixels)
+in one request per tile. `transport=zip` uses
+[getDownloadURL](https://developers.google.com/earth-engine/apidocs/ee-image-getdownloadurl)
+and a second request to transfer the packed TIFFs. ZIP may widen a signed byte
+to 16 bits while retaining the original values. The default `auto` uses ZIP for
+estimated payloads of at least 512 KiB. This is a local heuristic. Completed
+results are shared between transports. Interrupted runs retain their original
+transport. See the [single-window comparison](download-benchmark.md).
+
+```json
+{"action":"direct","project":"demo-project","params":{"image":"USGS/SRTMGL1_003","bands":["elevation"],"bbox":[110,30,110.1,30.1]}}
+```
+
+The local guardrails are 24 MiB per tile, 32 tiles and 256 MiB estimated
+uncompressed data per request. These are EasyGEE defaults. The runtime needs
+earthengine-api, NumPy and rasterio. Expect one losslessly compressed TIFF per
+band with a binary validity mask, a SHA-256 manifest and native grid parameters.
+Use identical inputs to resume interrupted tiles. The Drive jobs ledger covers
+batch exports separately. Keep enough local disk space for both staged tiles
+and completed files. A smaller payload alone does not establish EECU savings.
 
 ## Provenance and delivery
 
