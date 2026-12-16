@@ -2,8 +2,25 @@
 
 ## Unreleased
 
+### Reliability
+
+- The Codex installer stages tracked files for linked skill directories.
+  Reuse an existing interpreter with `--skip-env --python PATH` without
+  modifying its packages. Preserve POSIX virtual environment symlinks.
+- Keep standard-library tools usable when a saved interpreter has moved.
+  Quota lookup with `--no-live` skips remote project discovery.
+- Distinguish catalog matches from verified assets, and failed live checks
+  from missing records. The map lists all quota rows, with monthly EECUs first.
+- Run Python 3.9 CI on Ubuntu 24.04 for interpreter availability.
+
 ### Added
 
+- `gee-partner` is a standalone skill in EasyGEE for noncommercial Earth
+  Engine Partner Tier applications, revisions, verification and renewals.
+  It builds English answers from research evidence and quota records.
+- Local `easygee_route_request` routing and `cached` catalog mode for
+  offline searches across existing catalog snapshots and bundled records.
+- CLI, MCP and Map Console support for live monthly limits in EECU-hours.
 - `scripts/install.py`: one cross-platform installer that creates a shared
   Python environment, records it as `pythonPath` in settings.json, and
   registers EasyGEE with Codex, Claude Code, Qoder, or any `--skills-dir`;
@@ -33,8 +50,8 @@
 - GeoMaster and GEE Growth Diary moved to `extras/` and are read on demand by
   the easygee skill instead of being registered as separate skills.
 - The nested GeoAI entry is `geoai-with-python/README.md`, so the plugin
-  registers only the top-level EasyGEE and multimodal vector skills.
-- Both plugin manifests use version `0.4.2` so existing `0.4.1` installations
+  registers only the top-level EasyGEE, Partner Tier and multimodal vector skills.
+- Both plugin manifests use version `0.5.1` so existing installations
   receive the updated bundle through native host updates.
 - Map Console HTML, CSS, and JavaScript moved from `create_map_console.py`
   into `skills/easygee/assets/map-console/`; generated pages are unchanged.

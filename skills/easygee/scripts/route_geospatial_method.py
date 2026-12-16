@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from dataclasses import asdict, dataclass
+
+from route_easygee_interaction import NO_MAP, hits
 
 
 GEE_KEYWORDS = (
@@ -95,10 +96,6 @@ class MethodRoute:
     next_actions: list[str]
 
 
-def hits(text: str, keywords: tuple[str, ...]) -> list[str]:
-    return [keyword for keyword in keywords if keyword in text]
-
-
 def add_unique(items: list[str], value: str) -> None:
     if value not in items:
         items.append(value)
@@ -112,7 +109,7 @@ def add_many(items: list[str], values: list[str] | tuple[str, ...]) -> None:
 def geoai_chapters(text: str) -> list[str]:
     selected: list[str] = []
     for keywords, chapter in GEOAI_CHAPTER_RULES:
-        if any((re.search(r"(?<!\w)sam(?!\w)", text) if keyword == "sam" else keyword in text) for keyword in keywords):
+        if hits(text, keywords):
             add_unique(selected, chapter)
     return selected
 
@@ -125,9 +122,9 @@ def route(prompt: str) -> MethodRoute:
     local_operation_hits = hits(text, LOCAL_OPERATION_KEYWORDS)
     ml_hits = hits(text, ML_KEYWORDS)
     geoai_hits = hits(text, GEOAI_KEYWORDS)
-    if re.search(r"(?<!\w)sam(?!\w)", text):
+    if hits(text, ("sam",)):
         add_unique(geoai_hits, "sam")
-    browser_hits = hits(text, BROWSER_KEYWORDS)
+    browser_hits = [] if NO_MAP.search(text) else hits(text, BROWSER_KEYWORDS)
     hybrid_hits = hits(text, HYBRID_HINTS)
 
     read: list[str] = ["geomaster-integration.md", "geomaster-knowledge-index.json"]

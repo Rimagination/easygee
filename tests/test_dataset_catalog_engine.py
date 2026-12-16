@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import sys
 import unittest
+from unittest.mock import Mock, patch
 from pathlib import Path
 
 
 SCRIPT_ROOT = Path(__file__).resolve().parents[1] / "skills" / "easygee" / "scripts"
 sys.path.insert(0, str(SCRIPT_ROOT))
 
-from dataset_catalog_engine import compare_datasets, recommend_datasets, search_catalog  # noqa: E402
+from dataset_catalog_engine import compare_datasets, recommend_datasets, search_catalog, verify_dataset  # noqa: E402
 
 
 def record(
@@ -70,6 +71,18 @@ class DatasetCatalogEngineTests(unittest.TestCase):
         self.assertEqual(result["candidates"], [])
         self.assertTrue(result["needs_clarification"])
 
+    def test_live_verification_distinguishes_catalog_auth_and_custom_assets(self) -> None:
+        known = str(CATALOG[0]["id"])
+        self.assertEqual(verify_dataset(CATALOG, known)["status"], "catalog-only")
+        ee = Mock()
+        ee.data.getAsset.return_value = {"type": "IMAGE"}
+        with patch.dict(sys.modules, {"ee": ee}):
+            self.assertEqual(verify_dataset([], "private/id", live=True)["status"], "verified")
+            ee.Initialize.side_effect = RuntimeError("permission denied")
+            failed = verify_dataset([], "private/id", live=True)
+            self.assertIsNone(failed["live_exists"])
+            self.assertEqual(failed["status"], "unverified")
+
     def test_source_filter_and_comparison(self) -> None:
         result = search_catalog(CATALOG, "DEM", filters={"source": "community"})
         self.assertTrue(result["candidates"])
@@ -81,3 +94,23 @@ class DatasetCatalogEngineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_cached_discovery_combines_local_records_without_downloads(tmp_path, monkeypatch):
+    import create_map_console as maps
+    from dataset_catalog_engine import load_catalog
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("cached catalog should never contact the network")
+
+    monkeypatch.setattr(maps, "catalog_cache_dir", lambda: tmp_path)
+    for method in ("official_stac_catalog_entries", "community_catalog_entries", "remote_catalog_entries"):
+        monkeypatch.setattr(maps, method, forbidden)
+    empty, meta = load_catalog(catalog_mode="cached")
+    assert empty and meta["source"] == "curated fallback"
+    maps.write_official_catalog_cache([record("TEST/A", "Wetlands")], {})
+    maps.write_community_catalog_cache([record("TEST/B", "Mangroves", source="community")], {})
+    catalog, meta = load_catalog(catalog_mode="cached")
+    assert {"TEST/A", "TEST/B"} <= {item["id"] for item in catalog}
+    assert meta["fetchedAt"] and meta["communityFetchedAt"]
+    assert len(meta["warnings"]) == 1 and "stale" in meta["warnings"][0]

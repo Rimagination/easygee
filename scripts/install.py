@@ -16,6 +16,7 @@ to also delete the venv). Only the standard library is required.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -91,12 +92,28 @@ def venv_python(venv: Path) -> Path:
     return venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
+def existing_python(python: str) -> Path:
+    # A POSIX venv's python is often a symlink. Resolving it loses the venv.
+    target = Path(python).expanduser().absolute()
+    if not target.is_file():
+        raise SystemExit(f"--python not found: {target}")
+    return target
+
+
+def record_runtime(target: Path) -> str:
+    run([str(target), "-c", "import ee, geemap"])
+    settings = easygee_project.load_settings()
+    settings["pythonPath"] = str(target)
+    step(f"Recording pythonPath in {easygee_project.settings_path()}")
+    if not DRY_RUN:
+        easygee_project.save_settings(settings)
+    return str(target)
+
+
 def ensure_runtime(python: str | None, with_vector: bool) -> str:
     uv = shutil.which("uv")
     if python:
-        target = Path(python).expanduser().resolve()
-        if not target.exists():
-            raise SystemExit(f"--python not found: {target}")
+        target = existing_python(python)
     else:
         venv = easygee_project.local_app_data_root() / "venv"
         target = venv_python(venv)
@@ -111,13 +128,7 @@ def ensure_runtime(python: str | None, with_vector: bool) -> str:
         run([uv, "pip", "install", "--python", str(target), "-r", str(requirements)])
     else:
         run([str(target), "-m", "pip", "install", "-r", str(requirements)])
-    run([str(target), "-c", "import ee, geemap"])
-    settings = easygee_project.load_settings()
-    settings["pythonPath"] = str(target)
-    step(f"Recording pythonPath in {easygee_project.settings_path()}")
-    if not DRY_RUN:
-        easygee_project.save_settings(settings)
-    return str(target)
+    return record_runtime(target)
 
 
 # --- Hosts ----------------------------------------------------------------
@@ -134,7 +145,39 @@ def codex_source_path() -> str:
         relative = ROOT.relative_to(Path.home())
     except ValueError:
         raise SystemExit(f"Codex local marketplaces resolve plugins under {Path.home()}; clone EasyGEE there (default: ~/plugins/easygee).")
+    if any(is_link(folder) for folder in skill_dirs()):
+        relative = codex_snapshot().relative_to(Path.home())
     return "./" + relative.as_posix()
+
+
+def codex_snapshot() -> Path:
+    """Codex skips linked directories. Export tracked files without touching links."""
+    step("Preparing a self-contained Codex copy for linked skills")
+    try:
+        tracked = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z"])
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SystemExit(f"Cannot package linked skills. Install from a Git checkout: {exc}") from exc
+
+    # Only copy files in the index. A linked skill may also contain private
+    # working data. Keep the previous copy usable if a host update fails.
+    paths = [Path(os.fsdecode(name)) for name in tracked.split(b"\0") if name]
+    digest = hashlib.sha256()
+    for path in paths:
+        digest.update(os.fsencode(path) + b"\0")
+        digest.update(hashlib.sha256((ROOT / path).read_bytes()).digest())
+    bundle = ROOT / ".codex" / "bundles" / digest.hexdigest()[:16]
+    if not DRY_RUN and not bundle.exists():
+        bundle.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=bundle.parent) as tmp:
+            staged = Path(tmp) / PLUGIN
+            for path in paths:
+                (staged / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / path, staged / path)
+            for folder in skill_dirs():
+                if not (staged / "skills" / folder.name / "SKILL.md").is_file():
+                    raise SystemExit(f"Missing tracked skill files for {folder.name}. Check the plugin source.")
+            staged.rename(bundle)
+    return bundle
 
 
 def codex_marketplace() -> dict:
@@ -271,7 +314,7 @@ def unlink_skills(target_root: Path) -> None:
 
 
 def mcp_config(python: str | None) -> dict:
-    command = python or easygee_project.configured_python() or sys.executable
+    command = python or sys.executable  # The MCP server itself uses only the standard library.
     return {"mcpServers": {PLUGIN: {"command": command, "args": [str(SERVER)]}}}
 
 
@@ -295,7 +338,7 @@ def main() -> int:
     parser.add_argument("--hosts", default="auto", help="auto (default), all, none, or a comma list of: " + ", ".join(HOSTS))
     parser.add_argument("--skills-dir", action="append", default=[], type=Path, help="extra folder to link skills into (repeatable)")
     parser.add_argument("--python", help="use this interpreter instead of creating the EasyGEE venv")
-    parser.add_argument("--skip-env", action="store_true", help="do not create/update the Python environment")
+    parser.add_argument("--skip-env", action="store_true", help="skip package installation; with --python, check imports and save that interpreter")
     parser.add_argument("--with-vector", action="store_true", help="also install the multimodal-geo-vector dependencies")
     parser.add_argument("--print-mcp-config", action="store_true", help="print an MCP config snippet for other clients and exit")
     parser.add_argument("--uninstall", action="store_true", help="unregister from hosts and remove skill links")
@@ -328,7 +371,10 @@ def main() -> int:
         step("EasyGEE uninstalled")
         return 0
 
-    python = None if args.skip_env else ensure_runtime(args.python, args.with_vector)
+    if args.skip_env:
+        python = record_runtime(existing_python(args.python)) if args.python else None
+    else:
+        python = ensure_runtime(args.python, args.with_vector)
     for host in hosts:
         {"codex": install_codex, "claude": install_claude, "qoder": lambda: link_skills(QODER_SKILLS)}[host]()
     for folder in args.skills_dir:

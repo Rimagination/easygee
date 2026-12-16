@@ -110,6 +110,11 @@ def test_mcp_resources_expose_skill_docs(tmp_path: Path) -> None:
     uris = {item["uri"] for item in listed[1]["result"]["resources"]}
     skill_uri = "easygee://docs/skills/easygee/SKILL.md"
     assert skill_uri in uris
+    assert {
+        "easygee://docs/skills/gee-partner/SKILL.md",
+        "easygee://docs/skills/gee-partner/references/writing.md",
+        "easygee://docs/skills/gee-partner/references/cases.md",
+    } <= uris
     assert any(uri.startswith("easygee://docs/extras/") for uri in uris)
 
     requests = lines(
@@ -132,3 +137,24 @@ def test_missing_configured_python_is_a_clean_tool_error(tmp_path: Path) -> None
     result.stderr.decode("utf-8")
     response = parse_line_messages(result.stdout)[1]
     assert "missing-python-路径.exe" in response["error"]["message"]
+
+
+def test_mcp_offline_tools_work_with_stale_interpreter(tmp_path: Path) -> None:
+    tools = [
+        ("easygee_route_request", {"prompt": "帮我看一下 Partner 申请表"}),
+        ("easygee_quota_summary", {"project": "demo-project", "no_live": True}),
+        ("easygee_search_catalog", {"query": "SRTM", "catalog_mode": "curated", "limit": 1}),
+    ]
+    calls = [
+        {"jsonrpc": "2.0", "id": idx, "method": "tools/call", "params": {"name": name, "arguments": args}}
+        for idx, (name, args) in enumerate(tools, 1)
+    ]
+    result = run_launcher(lines(INITIALIZE, *calls), tmp_path, env={"EASYGEE_PYTHON": str(tmp_path / "gone")})
+    init, *responses = parse_line_messages(result.stdout)
+    manifest = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert init["result"]["serverInfo"]["version"] == manifest["version"]
+    routing, quota, catalog = [json.loads(item["result"]["content"][0]["text"]) for item in responses]
+    assert routing["triggers"] == ["gee-partner"]
+    assert quota["monthly_eecu_limit_hours"] is None
+    assert len(catalog["candidates"]) == 1
+    assert catalog["catalog_source"]["source"] == "curated fallback"

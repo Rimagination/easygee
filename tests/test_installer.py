@@ -214,6 +214,7 @@ def test_dry_run_does_not_execute_hosts_or_write_configs(isolated: Path, monkeyp
 
 def test_registered_skills_are_top_level_only() -> None:
     skills = ROOT / "skills"
+    assert skills / "gee-partner" in installer.skill_dirs()
     assert sorted(skills.rglob("SKILL.md")) == sorted(skills.glob("*/SKILL.md"))
 
 
@@ -232,3 +233,43 @@ def test_windows_wrapper_stops_after_git_failure(tmp_path: Path) -> None:
     )
     assert result.returncode != 0
     assert "INSTALLER_RAN" not in result.stdout
+
+
+def test_linked_skill_codex_copy_preserves_link_and_excludes_private_files(isolated: Path) -> None:
+    root = installer.ROOT
+    source = root / "skills" / "example"
+    source.mkdir(parents=True)
+    (source / "SKILL.md").write_text("v1", encoding="utf-8")
+    subprocess.run(["git", "init", str(root)], check=True, capture_output=True)
+    subprocess.run(["git", "add", "skills"], cwd=root, check=True)
+    managed = isolated / "outside"
+    source.rename(managed)
+    (managed / "private.md").write_text("local only", encoding="utf-8")
+    if sys.platform == "win32":
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(source), str(managed)], check=True)
+    else:
+        source.symlink_to(managed, target_is_directory=True)
+    bundle = installer.codex_snapshot()
+    copy = bundle / "skills" / "example"
+    assert (copy / "SKILL.md").read_text(encoding="utf-8") == "v1"
+    assert not installer.is_link(copy) and not (copy / "private.md").exists()
+    assert installer.is_link(source) and installer.codex_snapshot() == bundle
+    (managed / "SKILL.md").write_text("v2", encoding="utf-8")
+    assert installer.codex_snapshot() != bundle
+
+
+def test_use_existing_python_without_install(isolated: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    executable = isolated / "existing python"
+    if sys.platform == "win32":
+        executable.touch()
+    else:
+        executable.symlink_to(sys.executable)
+    calls = []
+    monkeypatch.setattr(installer, "run", lambda cmd: calls.append(cmd) or 0)
+    monkeypatch.setattr(sys, "argv", ["install.py", "--hosts", "none", "--skip-env", "--python", str(executable)])
+    installer.easygee_project.save_settings({"custom": "keep"})
+    assert installer.main() == 0
+    assert calls == [[str(executable), "-c", "import ee, geemap"]]
+    settings = installer.easygee_project.load_settings()
+    assert settings["pythonPath"] == str(executable)
+    assert settings["custom"] == "keep"

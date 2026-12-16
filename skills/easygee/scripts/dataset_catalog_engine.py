@@ -484,9 +484,14 @@ def verify_dataset(catalog: Sequence[dict[str, Any]], dataset_id: str, *, live: 
             result["live_exists"] = bool(result["live_asset"])
         except Exception as exc:  # pragma: no cover - depends on local credentials/network
             result["live_checked"] = True
-            result["live_exists"] = False
+            # A failed lookup (auth, permissions, transport) cannot prove absence.
             result["live_error"] = str(exc)
-    result["status"] = "verified" if result["catalog_found"] and (not live or result["live_exists"]) else "catalog-only" if result["catalog_found"] else "not-found"
+    if result["live_exists"]:
+        result["status"] = "verified"
+    elif matches:
+        result["status"] = "catalog-only"
+    else:
+        result["status"] = "unverified" if result.get("live_error") else "not-found"
     return result
 
 
@@ -517,7 +522,7 @@ def _filters_from_args(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _add_catalog_options(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--catalog-mode", choices=("auto", "official", "community", "all", "giswqs", "curated"), default="auto")
+    parser.add_argument("--catalog-mode", choices=("auto", "official", "community", "all", "giswqs", "cached", "curated"), default="auto")
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--fetch-seconds", type=int, default=12)
 

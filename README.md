@@ -15,12 +15,19 @@
 
 ## 能力
 
-EasyGEE 把 Google Earth Engine、geemap、GeoMaster 方法知识和本地浏览器地图工作台打包成一个可复用插件。它的目标不是复刻 GEE 网页控制台，而是让 Agent 用一句自然语言完成数据查找、授权引导、配额检查、地图预览和本地/云端地理空间分析编排。
+| 你要完成的工作 | 插件内的技能 |
+| --- | --- |
+| 检索数据、授权、查配额、计算与制图 | [easygee](./skills/easygee/SKILL.md) |
+| 起草 Partner 申请、修改拒稿、核对批复或续期 | [gee-partner](./skills/gee-partner/SKILL.md) |
+| 从影像提取边界，导出带坐标系的矢量文件 | [multimodal-geo-vector](./skills/multimodal-geo-vector/SKILL.md) |
+
+安装一次即可使用这三个技能。直接说出研究目标，Agent 会根据任务选择技能。查询配额或检查申请进度时无需打开地图。
 
 - 在 5,000 多个 GEE 官方与社区目录记录中，按数据集 ID、名称、主题或中英文任务检索；排序会考虑来源、弃用状态和匹配证据。
 - 把完整任务拆成数据角色组合，例如洪水风险的灾情、长期基线、地形、降雨和人口/建筑暴露，并支持候选比较与最终资产核验。
 - 标准化 Earth Engine / geemap 授权流程，不暴露 OAuth token、验证码、凭据文件或 service account key。
-- 查询 Earth Engine 项目配额和用量，并把结果转成 Agent 可读的摘要。
+- 按 EECU 小时显示项目实时月额度。地图工作台优先列出月额度，保留全部配额项。没有监控样本时，用量保持未知。
+- 用 [gee-partner](./skills/gee-partner/SKILL.md) 从已有论文、代码、成果和用量记录起草 Partner Tier 英文申请，支持拒后重申、补件与续期。只追问缺少的关键信息，提交前由申请人确认。
 - 生成可持久化的 EasyGEE 地图工作台（Map Console），用于 AOI 绘制、图层叠加、底图配置和视觉检查；地图视图、收藏、自定义底图与近期图层按本机用户和项目恢复。在 EasyGEE 语境下，“打开地图”“地图工作台”和“地图控制台”都指向它。
 - 支持 XYZ、TMS、ArcGIS、WMS、WMTS、栅格 PMTiles 与 COG 数据源，并内置天地图矢量、影像和地形预设；底图可叠加到图层后调整顺序、可见性和不透明度。
 - 使用 HTTP Range、会话缓存和按需加载的 MapLibre WebGL 引擎加速 PMTiles/COG，并只向 Agent 同步精简性能摘要，影像字节与瓦片日志留在本地数据平面。
@@ -47,6 +54,7 @@ easygee/
 │   │   ├── references/  # 按需读取的方法资料
 │   │   ├── assets/      # 地图工作台前端模板
 │   │   └── scripts/     # 数据检索、任务路由、案例和离线评测
+│   ├── gee-partner/     # 非商业 Partner Tier 申请、重申与续期
 │   └── multimodal-geo-vector/ # 影像标注转 CRS 矢量
 ├── extras/
 │   ├── geomaster/       # 本地 GIS 与遥感方法知识（由 easygee 按需读取）
@@ -92,7 +100,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\plugins\easygee\scrip
 | --- | --- |
 | `--hosts codex,claude,qoder` | 指定要注册的 Agent；默认 `auto`，按本机检测结果 |
 | `--skills-dir <目录>` | 把技能链接到任意读取 `SKILL.md` 的 Agent 目录 |
-| `--python <路径>` | 使用已有的 Python 环境，不新建 |
+| `--python <路径>` | 将依赖安装到指定的 Python 环境 |
+| `--skip-env --python <路径>` | 验证并记录现有解释器，不更改软件包 |
 | `--with-vector` | 同时安装多模态矢量化依赖 |
 | `--print-mcp-config` | 输出 MCP 配置片段，供其他 MCP 客户端粘贴 |
 | `--uninstall` / `--purge` | 取消注册；`--purge` 同时删除 Python 环境 |
@@ -103,6 +112,10 @@ EasyGEE 用户目录：Windows 为 `%LOCALAPPDATA%\EasyGEE`，其他系统为 `~
 更新仓库后重新运行安装器即可更新注册。Codex 使用 `plugin add` 刷新；Claude Code 使用 `plugin update`，其缓存按版本更新，因此发布改动时需同步递增两份 `plugin.json` 的版本号。升级期间保留已有插件注册；Codex 安装失败时恢复原 marketplace 文件。Claude 中同名 marketplace 指向其他来源时，安装器会停止并说明冲突。
 
 MCP 工具审批沿用各 Agent Host 的设置。GEE 请求、配额消耗与本地地图生成按具体工具授权。
+
+已配置好 geemap 时，可用 `python scripts/install.py --hosts none --skip-env --python <解释器路径>` 单独修复旧路径。设置了 `EASYGEE_PYTHON` 时，该变量优先。仅编写申请材料可用 `python scripts/install.py --hosts codex --skip-env` 跳过地理计算依赖。
+
+若技能由目录链接管理，Codex 安装器会在仓库的 `.codex/bundles/` 中按 Git 跟踪文件生成独立副本，保留原链接。更新源码后重新运行安装器即可刷新副本。
 
 ### 2. 快速使用
 
@@ -125,10 +138,18 @@ MCP 工具审批沿用各 Agent Host 的设置。GEE 请求、配额消耗与本
 
 查看我的 Earth Engine 项目配额、用量层级和剩余额度
 
+根据我的研究资料和上次拒信，重写 GEE Partner 申请的英文影响说明与技术理由，只问缺失的关键信息
+
 帮我把当前 AOI 的 NDVI 结果导出到 Google Drive，并告诉我导出参数是否合理
 
 我有一个本地 GeoJSON，帮我判断应该用 GEE 处理还是本地 GIS 处理，并生成可运行脚本
 ```
+
+### 3. 离线查询与验证
+
+- `easygee_route_request` 可在本地判断任务需要的技能和地图操作，不执行计算或打开浏览器。
+- 目录工具可用 `catalog_mode=cached` 查询本地缓存和内置数据，或用 `curated` 只查内置记录。例如 `python skills/easygee/scripts/dataset_catalog_engine.py search DEM --catalog-mode cached`。缓存可能过期，在线核验需要另选 `live`。
+- 批复邮件说明项目等级和期限，`easygee_quota_summary` 中的 `monthly_eecu_limit_hours` 用于核对实际月额度。无实时数据时该字段为空。
 
 ## 安全
 

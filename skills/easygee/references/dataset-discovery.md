@@ -48,8 +48,18 @@ python scripts/dataset_catalog_engine.py verify COPERNICUS/DEM/GLO30_2024_1
 python scripts/dataset_catalog_engine.py stats
 ```
 
-Catalog modes are `auto`, `official`, `community`, `all`, `giswqs`, and
-`curated`. `auto` merges official and community sources and uses local caches
+Use `catalog_mode` in MCP or `--catalog-mode` in the CLI. For offline
+catalog lookup, `cached` reads the stored snapshots even when old and falls
+back to bundled records. Report snapshot dates and any coverage gaps.
+`curated` reads only the bundled subset. Neither mode downloads a catalog.
+Live asset verification is a separate network request.
+
+A `catalog-only` match has no confirmed live asset. `verified` requires a
+successful live lookup. `unverified` indicates a failed check with no catalog
+match. `not-found` only describes the selected catalog. Check `live_error`
+before drawing conclusions about access.
+
+Other modes are `auto`, `official`, `community`, `all` and `giswqs`. `auto` merges official and community sources and uses local caches
 when possible. Filters include source, provider, category, dataset kind, maximum
 known resolution, and deprecated-product inclusion.
 

@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -16,10 +17,14 @@ SCRIPT_ROOT = SKILL_ROOT / "scripts"
 DOC_ROOTS = (PLUGIN_ROOT / "skills", PLUGIN_ROOT / "extras")
 RESOURCE_PREFIX = "easygee://docs/"
 SERVER_NAME = "easygee"
-SERVER_VERSION = "0.2.0"
+MANIFEST = PLUGIN_ROOT / ".codex-plugin" / "plugin.json"
+if not MANIFEST.is_file():
+    MANIFEST = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
+SERVER_VERSION = json.loads(MANIFEST.read_text(encoding="utf-8"))["version"]
 
 sys.path.insert(0, str(SCRIPT_ROOT))
 import easygee_project  # noqa: E402
+from route_easygee_interaction import route  # noqa: E402
 
 # MCP clients read stderr as UTF-8; localized Windows consoles default to e.g. GBK.
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
@@ -36,7 +41,19 @@ def _schema(properties: dict[str, Any], required: list[str] | None = None) -> di
     }
 
 
+CATALOG_MODE = {
+    "type": "string",
+    "enum": ["auto", "official", "community", "all", "giswqs", "cached", "curated"],
+    "description": "Use cached to include local snapshots or curated for the bundled subset, with no catalog downloads. Live asset verification is separate.",
+}
+
+
 TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "easygee_route_request",
+        "description": "Plan a Chinese or English EasyGEE request locally. Returns next actions and map policy without opening a browser or calling Earth Engine.",
+        "inputSchema": _schema({"prompt": {"type": "string", "minLength": 1}}, ["prompt"]),
+    },
     {
         "name": "easygee_check_environment",
         "description": "Check local Earth Engine, geemap, and optional project initialization readiness without printing credentials.",
@@ -67,6 +84,7 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Search 5,000+ official/community GEE records by exact id, name, bilingual theme, or task with provenance- and deprecation-aware ranking.",
         "inputSchema": _schema(
             {
+                "catalog_mode": CATALOG_MODE,
                 "query": {"type": "string", "description": "Dataset need, task prompt, or analysis goal."},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 50, "description": "Maximum candidate count."},
                 "mode": {"type": "string", "enum": ["auto", "exact", "theme", "task"], "description": "Optional query mode override."},
@@ -85,6 +103,7 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Recommend a role-based GEE dataset bundle for a bilingual analysis task, such as flood hazard + terrain + rainfall + exposure.",
         "inputSchema": _schema(
             {
+                "catalog_mode": CATALOG_MODE,
                 "task": {"type": "string", "description": "Analysis outcome or task in Chinese or English."},
                 "limit_per_role": {"type": "integer", "minimum": 1, "maximum": 5, "description": "Maximum candidates for each task role."},
             },
@@ -96,6 +115,7 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Compare provenance, type, provider, category, resolution, dates, license, and deprecation metadata for GEE dataset ids.",
         "inputSchema": _schema(
             {
+                "catalog_mode": CATALOG_MODE,
                 "ids": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 12, "description": "Dataset ids to compare."},
             },
             ["ids"],
@@ -106,6 +126,7 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Verify a dataset id in the merged catalog and optionally probe the live Earth Engine API without starting OAuth.",
         "inputSchema": _schema(
             {
+                "catalog_mode": CATALOG_MODE,
                 "id": {"type": "string", "description": "Earth Engine dataset or asset id."},
                 "live": {"type": "boolean", "description": "Also call ee.data.getAsset using existing credentials."},
                 "project": {"type": "string", "description": "Optional Earth Engine project for the live check."},
@@ -115,7 +136,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "easygee_quota_summary",
-        "description": "Show Earth Engine quota totals and optional recent usage for a Cloud project or quotas Console URL.",
+        "description": "Read project limits including monthly_eecu_limit_hours when available, plus optional recent usage. Does not determine approval status.",
         "inputSchema": _schema(
             {
                 "project": {"type": "string", "description": "Google Cloud project id or number."},
@@ -133,6 +154,7 @@ TOOLS: list[dict[str, Any]] = [
             {
                 "project": {"type": "string", "description": "Optional Earth Engine / Google Cloud project id."},
                 "title": {"type": "string", "description": "Map console title."},
+                "catalog_mode": CATALOG_MODE,
                 "lat": {"type": "number", "description": "Initial latitude."},
                 "lon": {"type": "number", "description": "Initial longitude."},
                 "zoom": {"type": "integer", "minimum": 1, "maximum": 20, "description": "Initial zoom."},
@@ -210,14 +232,20 @@ def _safe_output_path(raw: str | None) -> Path:
     return candidate
 
 
-def _script_python() -> str:
+def _script_python(*, needs_ee: bool) -> str:
     """Interpreter with earthengine-api/geemap; the server itself only needs the stdlib."""
     configured = easygee_project.configured_python()
     if not configured:
         return sys.executable
-    if not Path(configured).exists():
-        raise ValueError(f"configured EasyGEE Python not found: {configured} (set EASYGEE_PYTHON or pythonPath in settings.json)")
-    return configured
+    path = Path(configured).expanduser()
+    if path.is_file():
+        return str(path.absolute())
+    if not needs_ee:
+        return sys.executable
+    raise ValueError(
+        f"configured EasyGEE Python not found: {configured}. Set EASYGEE_PYTHON or run "
+        "python scripts/install.py --hosts none --skip-env --python PATH_TO_PYTHON"
+    )
 
 
 def _doc_files() -> list[Path]:
@@ -248,14 +276,14 @@ def read_resource(uri: str) -> dict[str, Any]:
     return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": path.read_text(encoding="utf-8")}]}
 
 
-def _run_script(script: str, args: list[str], timeout: int = 120) -> dict[str, Any]:
+def _run_script(script: str, args: list[str], timeout: int = 120, *, needs_ee: bool = False) -> dict[str, Any]:
     script_path = (SCRIPT_ROOT / script).resolve()
     if SCRIPT_ROOT.resolve() not in script_path.parents or script_path.suffix != ".py":
         raise ValueError(f"script is not allowlisted: {script}")
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
     proc = subprocess.run(
-        [_script_python(), str(script_path), *args],
+        [_script_python(needs_ee=needs_ee), str(script_path), *args],
         cwd=str(SKILL_ROOT),
         env=env,
         text=True,
@@ -280,14 +308,30 @@ def _format_run(label: str, run: dict[str, Any]) -> dict[str, Any]:
     return _tool_text(text, is_error=run["returncode"] != 0)
 
 
+def _catalog(name: str, args: list[str], arguments: dict[str, Any]) -> dict[str, Any]:
+    mode = arguments.get("catalog_mode") or "auto"
+    if mode not in CATALOG_MODE["enum"]:
+        raise ValueError("invalid catalog_mode")
+    args += ["--catalog-mode", mode]
+    return _format_run(name, _run_script(
+        "dataset_catalog_engine.py", args, timeout=180, needs_ee=bool(arguments.get("live"))
+    ))
+
+
 def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    if name == "easygee_route_request":
+        prompt = arguments.get("prompt")
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ValueError("prompt must contain a request")
+        return _tool_text(json.dumps(asdict(route(prompt)), ensure_ascii=False))
+
     if name == "easygee_check_environment":
         args = ["--json"]
         if arguments.get("project"):
             args += ["--project", str(arguments["project"])]
         if arguments.get("initialize"):
             args.append("--initialize")
-        return _format_run(name, _run_script("check_gee_geemap.py", args))
+        return _format_run(name, _run_script("check_gee_geemap.py", args, needs_ee=True))
 
     if name == "easygee_auth_plan":
         args = ["--json"]
@@ -296,7 +340,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         args += ["--mode", str(arguments.get("mode") or "auto")]
         if arguments.get("include_auth_snippet"):
             args.append("--include-auth-snippet")
-        return _format_run(name, _run_script("ee_auth_workflow.py", args))
+        return _format_run(name, _run_script("ee_auth_workflow.py", args, needs_ee=True))
 
     if name == "easygee_search_catalog":
         args = ["search", str(arguments["query"]), "--limit", str(int(arguments.get("limit") or 8))]
@@ -307,17 +351,17 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
                 args += [flag, str(arguments[key])]
         if arguments.get("include_deprecated"):
             args.append("--include-deprecated")
-        return _format_run(name, _run_script("dataset_catalog_engine.py", args, timeout=180))
+        return _catalog(name, args, arguments)
 
     if name == "easygee_recommend_datasets":
         args = ["recommend", str(arguments["task"]), "--limit-per-role", str(int(arguments.get("limit_per_role") or 2))]
-        return _format_run(name, _run_script("dataset_catalog_engine.py", args, timeout=180))
+        return _catalog(name, args, arguments)
 
     if name == "easygee_compare_datasets":
         ids = arguments.get("ids") or []
         if not isinstance(ids, list) or len(ids) < 2:
             raise ValueError("ids must contain at least two dataset ids")
-        return _format_run(name, _run_script("dataset_catalog_engine.py", ["compare", *[str(value) for value in ids]], timeout=180))
+        return _catalog(name, ["compare", *[str(value) for value in ids]], arguments)
 
     if name == "easygee_verify_dataset":
         args = ["verify", str(arguments["id"])]
@@ -325,7 +369,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             args.append("--live")
         if arguments.get("project"):
             args += ["--project", str(arguments["project"])]
-        return _format_run(name, _run_script("dataset_catalog_engine.py", args, timeout=180))
+        return _catalog(name, args, arguments)
 
     if name == "easygee_quota_summary":
         args = ["--json"]
@@ -345,6 +389,8 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         output = _safe_output_path(arguments.get("output"))
         output.parent.mkdir(parents=True, exist_ok=True)
         args = ["--output", str(output), "--json"]
+        if arguments.get("catalog_mode"):
+            args += ["--catalog-mode", str(arguments["catalog_mode"])]
         if arguments.get("project"):
             args += ["--project", str(arguments["project"])]
         if arguments.get("title"):
@@ -358,7 +404,7 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             args.append("--live")
         if arguments.get("sample"):
             args.append("--sample")
-        return _format_run(name, _run_script("create_map_console.py", args, timeout=240))
+        return _format_run(name, _run_script("create_map_console.py", args, timeout=240, needs_ee=bool(arguments.get("live"))))
 
     if name == "easygee_preview_plan":
         args = ["--json"]

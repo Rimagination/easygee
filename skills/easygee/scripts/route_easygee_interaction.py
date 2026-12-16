@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from dataclasses import asdict, dataclass
 
 
@@ -188,7 +189,44 @@ class Route:
 
 
 def hits(text: str, keywords: tuple[str, ...]) -> list[str]:
-    return [keyword for keyword in keywords if keyword in text]
+    # ASCII boundaries allow mixed Chinese/English prompts without matching
+    # "map" in "geemap", "stat" in "status" or "sum" in "summary".
+    def matches(word: str) -> bool:
+        if word.isascii() and word[0].isalpha() and word[-1].isalnum():
+            return re.search(r"(?<![a-z0-9])" + re.escape(word) + r"s?(?![a-z0-9])", text) is not None
+        return word in text
+
+    return [word for word in keywords if matches(word)]
+
+
+NO_MAP = re.compile(
+    r"(?:不要|别|不用|无需|不必|不需要|不)\s*(?:打开|显示|启动|调用|生成)?\s*(?:地图|浏览器|工作台)"
+    r"|\b(?:no|without|do not|don't|skip)\s+(?:(?:open|show|launch)(?:ing)?\s+)?(?:an? |the )?(?:map|browser)\b"
+)
+
+
+def support_route(text: str) -> Route | None:
+    """A request to inspect an account or application does not need map tiles."""
+    if hits(text, ("partner", "合作伙伴", "合作者层级", "提额", "增额申请")):
+        topic, artifact, action = "gee-partner", "partner_request", (
+            "Use skills/gee-partner/SKILL.md for the requested application, review, verification or renewal."
+        )
+    elif hits(text, ("quota", "eecu", "tier", "配额", "额度", "用量", "项目等级", "项目层级", "算力")):
+        topic, artifact, action = "quota", "quota_report", (
+            "Use easygee_quota_summary. Distinguish live limits, measured usage and reference defaults."
+        )
+    elif hits(text, ("authorization", "authenticate", "auth", "login", "credentials", "授权", "登录", "认证", "环境检查")):
+        topic, artifact, action = "auth", "environment_check", (
+            "Check the local environment and authorization plan without starting OAuth."
+        )
+    elif hits(text, ("dataset", "catalog", "数据集", "目录检索")):
+        topic, artifact, action = "catalog", "dataset_candidates", (
+            "Search or compare catalog records and distinguish catalog matches from live verification."
+        )
+    else:
+        return None
+    return Route("compute_first", "defer_and_offer", [artifact], [topic], [action],
+                 "Proceed without opening the Map Console.")
 
 
 def add_unique(items: list[str], value: str) -> None:
@@ -210,6 +248,20 @@ def route(prompt: str) -> Route:
     multimodal_hits = hits(text, MULTIMODAL_VECTOR_KEYWORDS)
     vector_file_hits = hits(text, VECTOR_FILE_KEYWORDS)
     is_multimodal_vector = bool(multimodal_hits) and bool(vector_file_hits)
+
+    no_map = bool(NO_MAP.search(text))
+    if no_map:
+        map_hits, map_console_hits, mixed_hits, aoi_hits = [], [], [], []
+    generic_view = {"see", "show", "look", "inspect", "display", "看", "检查", "显示", "浏览器", "browser"}
+    spatial = set(map_hits) - generic_view
+    if not (spatial or map_console_hits or is_multimodal_vector):
+        support = support_route(text)
+        if support:
+            if "catalog" not in support.triggers:
+                return support
+            viewing_imagery = map_hits and hits(text, ("影像", "图像", "imagery"))
+            if not (export_hits or aoi_hits or viewing_imagery or script_hits or notebook_hits):
+                return support
 
     artifacts: list[str] = []
     triggers: list[str] = []
@@ -242,7 +294,7 @@ def route(prompt: str) -> Route:
             add_unique(artifacts, artifact)
         triggers.append("multimodal_vector")
 
-    is_mixed = bool(mixed_hits) or (bool(compute_hits) and bool(map_hits)) or is_multimodal_vector
+    is_mixed = bool(mixed_hits) or (bool(compute_hits) and bool(map_hits)) or (is_multimodal_vector and not no_map)
     if is_mixed:
         mode = "mixed"
         browser_policy = "compute_then_handoff_if_useful"

@@ -60,3 +60,25 @@ def test_common_visible_targets_are_recognized() -> None:
         plan = resolver.build_plan(prompt, {"has_aoi": True, "has_active_image": True})
         assert plan["intent"]["target"] == expected
         assert plan["recommended_route"] == "multimodal_geo_vector"
+
+
+def test_support_prompts_stay_out_of_the_map_console() -> None:
+    for prompt, trigger in [
+        ("查看我的 Earth Engine 项目配额、用量层级和剩余额度", "quota"),
+        ("Show my quota summary and account status", "quota"),
+        ("检查 GEE Partner 申请表", "gee-partner"),
+        ("Show me datasets for floods", "catalog"),
+        ("Check geemap authorization", "auth"),
+    ]:
+        result = interaction.route(prompt)
+        assert result.triggers == [trigger]
+        assert result.browser_policy == "defer_and_offer"
+        assert "map_layer" not in result.artifacts
+
+
+def test_browser_preferences_and_explicit_map_requests() -> None:
+    for prompt in ("统计面积，不要打开地图", "Compute trend without opening a browser", "Use geemap to export CSV"):
+        assert interaction.route(prompt).mode == "compute_first"
+    assert interaction.route("打开地图工作台查看配额").mode == "map_first"
+    assert interaction.route("Show flood layers on a map").mode == "map_first"
+    assert interaction.route("查看影像并叠加数据集").mode == "map_first"
