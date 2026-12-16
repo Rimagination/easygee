@@ -2,6 +2,18 @@
 
 ## 0.6.0 - 2026-12-16
 
+### Monthly quota and workbench
+
+- Show the project's monthly limit from Cloud Quotas, the latest dated
+  usage from Cloud Monitoring and the remaining EECU-hours. When no
+  reading is available, show the limit alone. Keep completed requests and
+  recent batch activity separate from the quota counter.
+- Improve keyboard navigation, focus and touch controls in the map
+  workbench. Link directly to the project's tier settings in Google Cloud.
+- Add [Chinese](./docs/guide.md) and [English](./docs/guide.en.md) usage guides
+  with a West Lake example, download measurements and links to the
+  original sources.
+
 ### Download planning
 
 - Choose the smallest useful output, reuse verified results and distinguish raw sample size, actual transfers and EECU. Estimate compute only from comparable measurements.

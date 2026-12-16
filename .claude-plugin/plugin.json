@@ -1,7 +1,7 @@
 {
   "name": "easygee",
   "version": "0.6.0",
-  "description": "Manage Google Earth Engine projects, datasets, assets, tasks, verified Drive downloads, quotas and Partner Tier requests from a single map workbench and local tools.",
+  "description": "AI Agent 原生的 Google Earth Engine 工作台插件。用自然语言发起云端计算，在交互式地图上查看结果。 An agent-native workbench plugin for Google Earth Engine. Use natural language to run cloud computations and view the results on an interactive map.",
   "author": {
     "name": "Liang"
   },

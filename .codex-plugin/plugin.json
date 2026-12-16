@@ -1,7 +1,7 @@
 {
   "name": "easygee",
   "version": "0.6.0",
-  "description": "Manage Google Earth Engine projects, datasets, assets, tasks, verified Drive downloads, quotas and Partner Tier requests from a single map workbench and local tools.",
+  "description": "AI Agent 原生的 Google Earth Engine 工作台插件。用自然语言发起云端计算，在交互式地图上查看结果。 An agent-native workbench plugin for Google Earth Engine. Use natural language to run cloud computations and view the results on an interactive map.",
   "author": {
     "name": "Liang"
   },
@@ -21,8 +21,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "EasyGEE",
-    "shortDescription": "Find Earth Engine data, manage assets and verify exports.",
-    "longDescription": "EasyGEE connects Google Earth Engine and geemap to your workspace. Search more than 5,000 official and community catalog records, verify bands, check project access and quotas, and follow exports from the cloud queue to verified GeoTIFFs on disk. Open the Map Console to draw an AOI, browse assets, compare visible layers and inspect pixels. Dedicated skills cover diagnostics, Partner Tier applications and GIS handoff. Preview changes before applying them.",
+    "shortDescription": "AI Agent 原生的 GEE 工作台插件",
+    "longDescription": "AI Agent 原生的 Google Earth Engine 工作台插件。用自然语言发起云端计算，在交互式地图上查看结果。画出研究区后，AI Agent 可以沿用选区筛选影像、计算植被指数并将结果叠加到地图上。还可以对比图层、查询像元、核对 EECU 配额、跟进导出并校验下载文件。\n\nAn agent-native workbench plugin for Google Earth Engine. Use natural language to run cloud computations and view the results on an interactive map. Draw an area to filter imagery, calculate vegetation indices and add the results to the map. Compare layers, inspect pixels, check EECU quotas and verify downloads.",
     "developerName": "Liang",
     "category": "Science",
     "capabilities": [

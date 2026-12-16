@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="87" height="20" viewBox="0 0 87 20" role="img" aria-labelledby="title">
+  <title id="title">License · MIT</title>
+  <desc>EasyGEE license · MIT</desc>
+  <rect width="87" height="20" fill="#394852"/>
+  <rect x="53" width="34" height="20" fill="#516271"/>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle" fill="#fff">
+    <text x="26.5" y="14">License</text>
+    <text x="70" y="14">MIT</text>
+  </g>
+</svg>

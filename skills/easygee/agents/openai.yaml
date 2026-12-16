@@ -1,4 +1,4 @@
 interface:
   display_name: "EasyGEE"
-  short_description: "Earth Engine projects, datasets, assets, exports and maps"
+  short_description: "AI Agent 原生的 Google Earth Engine 工作台插件"
   default_prompt: "Use $easygee to check my Google Earth Engine project, find the right dataset and prepare a verified export."
