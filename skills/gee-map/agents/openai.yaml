@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyGEE Map"
+  short_description: "Use the Earth Engine Map Console, AOIs and pixel inspector"
+  default_prompt: "使用 $gee-map 打开 EasyGEE 地图工作台，检查图层和像元。"

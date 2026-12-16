@@ -13,6 +13,20 @@
         "tool.data": "添加图层",
         "tool.upload": "上传地图数据",
         "tool.layers": "图层",
+        "project.assets": "资产",
+        "project.tasks": "云任务",
+        "project.jobs": "下载",
+        "project.refresh": "刷新",
+        "project.root": "根目录",
+        "project.up": "上一级",
+        "project.stars": "收藏",
+        "project.storage": "空间",
+        "project.more": "加载更多",
+        "project.pixel": "查询像元",
+        "project.compare": "比较可见栅格图层",
+        "project.swipe": "卷帘 · 最上方两个栅格",
+        "project.time": "时间轴 · 按开始日期",
+        "project.usage": "查询本月批处理",
         "tool.layersMeasurementReady": "图层：测距结果已加入",
         "tool.layersMeasurePrompt": "图层：测距结果会自动加入",
         "tool.inspector": "查看器",
@@ -453,6 +467,20 @@
         "tool.data": "Add layers",
         "tool.upload": "Import file",
         "tool.layers": "Layers",
+        "project.assets": "Assets",
+        "project.tasks": "Cloud tasks",
+        "project.jobs": "Downloads",
+        "project.refresh": "Refresh",
+        "project.root": "Root",
+        "project.up": "Up",
+        "project.stars": "Favorites",
+        "project.storage": "Storage",
+        "project.more": "Load more",
+        "project.pixel": "Sample pixel",
+        "project.compare": "Compare visible rasters",
+        "project.swipe": "Swipe top two rasters",
+        "project.time": "Timeline by start date",
+        "project.usage": "Monthly batch usage",
         "tool.layersMeasurementReady": "Layers: measurement added",
         "tool.layersMeasurePrompt": "Layers: measurement results will be added",
         "tool.inspector": "Inspector",
@@ -3847,6 +3875,7 @@
       currentLang = lang;
       localStorage.setItem('easygee-lang', currentLang);
       applyI18n();
+      projectLabels();
       renderDatasets(filteredCatalog());
       if (activeDatasetId && $('dataset-detail')?.classList.contains('open')) {
         renderDatasetDetail(activeDatasetId);
@@ -4905,6 +4934,7 @@
     }
 
     function revealLayerPanel(id) {
+      selectProjectTab('layers');
       openPanel('layers-panel');
       if (id) setActiveLayer(id);
     }
@@ -5745,6 +5775,7 @@
       $('map-credits').hidden = !carto && !visible.some(meta => meta?.id === 'OSM');
     }
     function renderLayers() {
+      refreshCompare();
       renderMapCredits();
       const operationalModels = operationalLayerModels();
       const primaryModel = primaryBasemapLayerModel();
@@ -5924,6 +5955,7 @@
     }
 
     function updateInspector() {
+      resetPixel();
       if (activeLayerId === PRIMARY_BASEMAP_LAYER_ID) {
         const layer = primaryBasemapLayerModel();
         $('active-name').textContent = layer.name;
@@ -6018,7 +6050,7 @@
       if (!name) return;
       if (name === 'data-panel') closeDatasetDetail();
       if (name === 'basemap-panel') closeCartoForm();
-      if (name === 'layers-panel') dismissLayerClear();
+      if (name === 'layers-panel') { dismissLayerClear(); stopCompare(); selectProjectTab('layers'); }
       document.querySelector('.' + name).classList.remove('open');
       syncToolState();
       if (restoreFocus) $(toolPanels[name]).focus({ preventScroll: true });
@@ -7011,6 +7043,273 @@
       handleDrawAoiMove(event);
       handleDrawPolygonMove(event);
     });
+    // Read-only, project-scoped cloud views. Stale responses never overwrite a newer selection.
+    let projectTab = 'layers', projectSeq = 0, projectNext = null, lastList = null;
+    let inspectPoint = null, sampleSeq = 0;
+    const projectRoot = `projects/${STATE.project}/assets`;
+    const localLabel = (zh, en) => currentLang === 'zh' ? zh : en;
+    async function projectRead(family, action, params = {}) {
+      const response = await fetch('/api/project/read', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ family, action, project: STATE.project, params }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) {
+        throw new Error(data.error?.hint || localLabel('无法读取，请检查本地服务和项目授权。', 'Check the local server and project access.'));
+      }
+      return data;
+    }
+    function projectRow(title, detail, onClick) {
+      const row = document.createElement(onClick ? 'button' : 'div');
+      row.className = 'project-item';
+      if (onClick) row.addEventListener('click', onClick);
+      const caption = document.createElement('span');
+      caption.textContent = title;
+      const hint = document.createElement('small');
+      hint.textContent = detail;
+      row.append(caption, hint);
+      $('project-items').append(row);
+    }
+    function openFolder(id) {
+      $('project-parent').value = id;
+      $('project-query').value = '';
+      loadProjectItems();
+    }
+    function assetRow(asset) {
+      const id = asset.name || asset.id;
+      if (!id) return;
+      const folder = ['FOLDER', 'IMAGE_COLLECTION'].includes(asset.type);
+      const names = { FOLDER: '文件夹', IMAGE_COLLECTION: '影像集合', TABLE: '矢量表', IMAGE: '影像' };
+      const row = document.createElement('div');
+      row.className = 'asset-entry';
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.title = id;
+      const type = document.createElement('small');
+      type.textContent = currentLang === 'zh' && names[asset.type] || String(asset.type || '').replaceAll('_', ' ');
+      const caption = document.createElement('span');
+      caption.textContent = id.split('/').pop();
+      open.append(caption, type);
+      row.append(open);
+      const preview = async button => {
+        button.disabled = true;
+        const seq = projectSeq;
+        try {
+          if (await importDatasetToMap(id) && seq === projectSeq) selectProjectTab('layers');
+        } finally { button.disabled = false; }
+      };
+      open.addEventListener('click', () => folder ? openFolder(id) : preview(open));
+      if (asset.type === 'IMAGE_COLLECTION') {
+        const view = document.createElement('button');
+        view.className = 'project-link';
+        view.textContent = localLabel('预览', 'Preview');
+        view.addEventListener('click', () => preview(view));
+        row.append(view);
+      }
+      if (folder) open.classList.add('asset-folder');
+      $('project-items').append(row);
+    }
+    async function loadProjectItems(view = 'list', append = false) {
+      const tab = projectTab;
+      const seq = ++projectSeq;
+      const feedback = $('project-feedback');
+      const items = $('project-items');
+      const more = $('project-more');
+      const query = $('project-query').value.trim();
+      const parent = $('project-parent').value.trim() || projectRoot;
+      if (append && lastList !== JSON.stringify([parent, query])) append = false;
+      lastList = JSON.stringify([parent, query]);
+      if (!append) items.replaceChildren();
+      feedback.textContent = localLabel('读取中…', 'Loading…');
+      more.hidden = true;
+      $('project-refresh').disabled = true;
+      $('project-up').disabled = parent === projectRoot || parent.endsWith('/assets');
+      try {
+        if (tab === 'assets') {
+          const data = await projectRead('assets', view, view === 'list'
+            ? { parent, query, limit: 50, page_token: append ? projectNext : null } : {});
+          if (seq !== projectSeq) return;
+          if (view === 'quota') {
+            const { asset_count: count, asset_size: size } = data;
+            projectRow(localLabel('资产数量', 'Asset count'), `${count.usage} / ${count.limit}`);
+            const gb = n => (Number(n) / 1073741824).toLocaleString(undefined, { maximumFractionDigits: 3 });
+            projectRow(localLabel('存储空间', 'Storage'), `${gb(size.usage)} / ${gb(size.limit)} GiB`);
+          } else if (view === 'favorites') {
+            for (const id of data.favorites) {
+              projectRow(id, localLabel('打开路径', 'Open location'), () => {
+                $('project-parent').value = id.slice(0, id.lastIndexOf('/'));
+                $('project-query').value = id.split('/').pop();
+                loadProjectItems();
+              });
+            }
+          } else {
+            data.assets.forEach(assetRow);
+            projectNext = data.next_page_token;
+            more.hidden = !projectNext;
+          }
+        } else if (tab === 'tasks') {
+          const offset = append ? projectNext : 0;
+          const data = await projectRead('tasks', 'list', { query, offset, limit: 50 });
+          if (seq !== projectSeq) return;
+          for (const row of data.tasks) {
+            projectRow(row.description || row.name, [row.state, row.updateTime, row.error?.hint, row.name].filter(Boolean).join(' · '));
+          }
+          projectNext = offset + data.tasks.length;
+          more.hidden = projectNext >= data.total_matched;
+        } else if (tab === 'jobs') {
+          const data = await projectRead('download', 'jobs');
+          if (seq !== projectSeq) return;
+          for (const job of data.jobs) {
+            projectRow(job.job, `${job.folder} · ${localLabel('已提交', 'Submitted')} ${job.submitted}/${job.images} · ${localLabel('下载清单', 'Manifests')} ${job.manifests ?? 0}`);
+          }
+        }
+        feedback.textContent = items.childElementCount ? '' : localLabel('暂无匹配记录', 'No matches');
+      } catch (error) {
+        if (seq === projectSeq) feedback.textContent = error.message;
+      } finally {
+        if (seq === projectSeq) $('project-refresh').disabled = false;
+      }
+    }
+    function projectLabels() {
+      const title = document.querySelector('.layers-panel .panel-title');
+      title.textContent = projectTab === 'layers' ? t('panel.layers') : t('project.' + projectTab);
+      $('project-context').textContent = STATE.project + ' · ' + (projectTab === 'jobs'
+        ? localLabel('本地导出记录，提交数不代表下载完成', 'Local ledger. Submitted counts do not confirm delivery.')
+        : localLabel('仅查询当前项目，使用默认授权', 'Read only · default identity'));
+      $('project-query').placeholder = projectTab === 'assets'
+        ? localLabel('在此文件夹中查找', 'Search this folder') : localLabel('查找任务名或编号', 'Task description or ID');
+    }
+    function selectProjectTab(tab) {
+      projectSeq++;
+      projectTab = tab;
+      document.querySelectorAll('[data-project-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.projectTab === tab)));
+      $('project-stack').hidden = tab !== 'layers';
+      $('project-browser').hidden = tab === 'layers';
+      $('layer-count').hidden = tab !== 'layers';
+      $('project-parent').hidden = $('asset-shortcuts').hidden = tab !== 'assets';
+      $('project-query').hidden = tab === 'jobs';
+      $('project-query').value = '';
+      document.querySelector('.layers-panel .panel-body').scrollTop = 0;
+      projectLabels();
+      if (tab !== 'layers') {
+        stopCompare();
+        loadProjectItems();
+      }
+    }
+    $('project-parent').value = projectRoot;
+    document.querySelectorAll('[data-project-tab]').forEach(b => b.addEventListener('click', () => selectProjectTab(b.dataset.projectTab)));
+    $('project-form').addEventListener('submit', e => { e.preventDefault(); loadProjectItems(); });
+    $('project-root').addEventListener('click', () => openFolder(projectRoot));
+    $('project-up').addEventListener('click', () => {
+      const path = $('project-parent').value.trim().split('/');
+      openFolder(path.length > 3 ? path.slice(0, -1).join('/') : projectRoot);
+    });
+    $('project-stars').addEventListener('click', () => loadProjectItems('favorites'));
+    $('project-storage').addEventListener('click', () => loadProjectItems('quota'));
+    $('project-more').addEventListener('click', () => loadProjectItems('list', true));
+    $('usage-read').addEventListener('click', async () => {
+      const button = $('usage-read'), result = $('usage-result');
+      button.disabled = true;
+      result.textContent = '…';
+      try {
+        const data = await projectRead('quota', 'history', { month: new Date().toISOString().slice(0, 7) });
+        result.textContent = data.batch_eecu_hours == null ? localLabel('缺少用量数据', 'No measurements')
+          : `${data.batch_eecu_hours.toLocaleString(undefined, { maximumSignificantDigits: 4 })} EECU-h · ${localLabel('仅可见批任务', 'visible batch only')}`;
+      } catch (error) { result.textContent = error.message; }
+      finally { button.disabled = false; }
+    });
+    function pixelLayer() {
+      return STATE.layers.find(l => l.id === activeLayerId && l.shown !== false && l.dataset &&
+        l.recipe && ['ee-raster','ee-derived'].includes(l.type) && !isBasemapOverlayLayer(l));
+    }
+    function resetPixel() {
+      sampleSeq++;
+      $('pixel-read').disabled = !(inspectPoint && pixelLayer());
+      $('pixel-result').textContent = !pixelLayer()
+        ? localLabel('先选中一个可见的 GEE 栅格图层。', 'Select a visible EE raster layer with a recipe.')
+        : !inspectPoint ? localLabel('在地图上点选位置。', 'Click a location on the map.') : '';
+    }
+    $('pixel-scale').addEventListener('input', resetPixel);
+    $('pixel-read').addEventListener('click', async () => {
+      const layer = pixelLayer();
+      if (!layer || !inspectPoint || !$('pixel-scale').reportValidity()) return;
+      const seq = ++sampleSeq;
+      const result = $('pixel-result');
+      $('pixel-read').disabled = true;
+      result.textContent = '…';
+      try {
+        const data = await projectRead('map', 'pixel', {
+          point: inspectPoint, scale: Number($('pixel-scale').value), datasetId: layer.dataset,
+          aoi: layer.aoi || currentProcessingAoi(), bounds: layer.bounds || currentProcessingBounds(),
+          startDate: layer.recipe.startDate || STATE.startDate, endDate: layer.recipe.endDate || STATE.endDate,
+          cloudPct: layer.summary?.cloudPct ?? STATE.cloudPct, recipe: layer.recipe, styleProfile: layer.styleProfile,
+        });
+        if (seq !== sampleSeq) return;
+        const lines = Object.entries(data.values || {}).filter(([,v]) => v != null).map(([k,v]) => `${k}  ${v}`);
+        result.textContent = [`${data.method} · ${data.scale} m`, ...(lines.length ? lines :
+          [localLabel('该点无有效像元', 'No unmasked pixel here')]), ...(data.warnings || [])].join('\n');
+      } catch (error) { if (seq === sampleSeq) result.textContent = error.message; }
+      finally { if (seq === sampleSeq) $('pixel-read').disabled = false; }
+    });
+
+    // Comparison is transient. Never change layer visibility, order, opacity or saved project state.
+    let comparison = [], compareMode = '';
+    function rasterStack() {
+      return operationalLayerModels().filter(layer => layer.shown !== false && !isBasemapOverlayLayer(layer))
+        .map(layer => ({ layer, node: layerRegistry.get(layer.id)?.tile?.getContainer?.(),
+                         date: layer.recipe?.startDate || layer.summary?.startDate || '' }))
+        .filter(item => item.node && item.node.isConnected);
+    }
+    function stopCompare() {
+      comparison.forEach(item => {
+        item.node.style.clipPath = item.clip;
+        item.node.style.visibility = item.visibility;
+      });
+      comparison = [];
+      compareMode = '';
+      $('compare-mode').value = '';
+      $('compare-range').hidden = $('compare-label').hidden = true;
+    }
+    function refreshCompare() {
+      stopCompare();
+      const stack = rasterStack();
+      $('compare-tools').hidden = stack.length < 2;
+      $('compare-mode').querySelector('[value="time"]').disabled = new Set(stack.map(i => i.date).filter(Boolean)).size < 2;
+    }
+    function paintCompare() {
+      if (!compareMode) return;
+      const index = Number($('compare-range').value);
+      if (compareMode === 'time') {
+        const frames = comparison.filter(item => item.date).sort((a,b) => a.date.localeCompare(b.date));
+        comparison.forEach(item => item.node.style.visibility = item === frames[index] ? item.visibility : 'hidden');
+        $('compare-label').textContent = frames[index].date + ' · ' + frames[index].layer.name;
+        return;
+      }
+      const cut = map.getSize().x * index / 100;
+      const [x, y] = [map.containerPointToLayerPoint([cut, 0]).x, map.containerPointToLayerPoint([0, 0]).y];
+      const left = x - cut, right = left + map.getSize().x, bottom = y + map.getSize().y;
+      comparison.forEach((item, i) => {
+        if (i > 1) { item.node.style.visibility = 'hidden'; return; }
+        const a = i ? x : left, b = i ? right : x;
+        item.node.style.clipPath = `polygon(${a}px ${y}px, ${b}px ${y}px, ${b}px ${bottom}px, ${a}px ${bottom}px)`;
+      });
+      $('compare-label').textContent = `${comparison[0].layer.name}  |  ${comparison[1].layer.name}`;
+    }
+    $('compare-mode').addEventListener('change', event => {
+      const mode = event.target.value;
+      refreshCompare();
+      if (!mode || $('compare-tools').hidden) return;
+      comparison = rasterStack().map(item => ({ ...item, clip: item.node.style.clipPath, visibility: item.node.style.visibility }));
+      compareMode = $('compare-mode').value = mode;
+      const range = $('compare-range');
+      range.max = mode === 'time' ? comparison.filter(item => item.date).length - 1 : 100;
+      range.value = mode === 'time' ? 0 : 50;
+      range.hidden = $('compare-label').hidden = false;
+      paintCompare();
+    });
+    $('compare-range').addEventListener('input', paintCompare);
+    map.on('move resize zoomend', paintCompare);
+
     map.on('click', event => {
       if ((drawPolygonMode || drawAoiMode) && !normalizeLatLngPair([event.latlng.lat, event.latlng.lng])) {
         showCaptureHint('mode.aoiInvalid');
@@ -7019,6 +7318,8 @@
       if (drawPolygonMode && handleDrawPolygonClick(event)) return;
       if (drawAoiMode && handleDrawAoiClick(event)) return;
       if (measureMode && handleMeasureClick(event)) return;
+      inspectPoint = [event.latlng.lng, event.latlng.lat];
+      resetPixel();
       $('lat-value').textContent = fmt(event.latlng.lat, 6);
       $('lon-value').textContent = fmt(event.latlng.lng, 6);
       $('zoom-value').textContent = map.getZoom();

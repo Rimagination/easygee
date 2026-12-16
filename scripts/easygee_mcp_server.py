@@ -24,6 +24,7 @@ SERVER_VERSION = json.loads(MANIFEST.read_text(encoding="utf-8"))["version"]
 
 sys.path.insert(0, str(SCRIPT_ROOT))
 import easygee_project  # noqa: E402
+import gee_ops  # noqa: E402
 from route_easygee_interaction import route  # noqa: E402
 
 # MCP clients read stderr as UTF-8; localized Windows consoles default to e.g. GBK.
@@ -178,6 +179,20 @@ TOOLS: list[dict[str, Any]] = [
 ]
 
 
+for family, actions in gee_ops.ACTIONS.items():
+    properties = {
+        "action": {"type": "string", "enum": list(actions)},
+        "project": {"type": "string", "description": "Cloud project ID. Required for changes and their previews."},
+        "account": {"type": "string", "description": "Optional signed-in gcloud account for this call only."},
+        "params": {"type": "object", "description": "Action arguments described above."},
+    }
+    if family in gee_ops.WRITES:
+        properties["apply"] = {"type": "boolean", "default": False,
+                               "description": "Preview changes first. Set true only for authorized changes."}
+    TOOLS.append({"name": "easygee_" + family, "description": gee_ops.HELP[family],
+                  "inputSchema": _schema(properties, ["action"])})
+
+
 def _read_message() -> dict[str, Any] | None:
     global FRAME_MODE
     first = sys.stdin.buffer.readline()
@@ -276,15 +291,22 @@ def read_resource(uri: str) -> dict[str, Any]:
     return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": path.read_text(encoding="utf-8")}]}
 
 
-def _run_script(script: str, args: list[str], timeout: int = 120, *, needs_ee: bool = False) -> dict[str, Any]:
+def _run_script(script: str, args: list[str], timeout: int = 120, *, needs_ee: bool = False, stdin: str | None = None) -> dict[str, Any]:
     script_path = (SCRIPT_ROOT / script).resolve()
     if SCRIPT_ROOT.resolve() not in script_path.parents or script_path.suffix != ".py":
         raise ValueError(f"script is not allowlisted: {script}")
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
+    python = _script_python(needs_ee=needs_ee)
+    if script == "gee_ops.py" and args == ["download"] and stdin and json.loads(stdin).get("action") == "mosaic":
+        # The local GIS runtime may be different from the configured Earth Engine interpreter.
+        from importlib.util import find_spec
+        if find_spec("rasterio") is not None:
+            python = sys.executable
     proc = subprocess.run(
-        [_script_python(needs_ee=needs_ee), str(script_path), *args],
+        [python, str(script_path), *args],
         cwd=str(SKILL_ROOT),
+        input=stdin,
         env=env,
         text=True,
         encoding="utf-8",
@@ -319,6 +341,12 @@ def _catalog(name: str, args: list[str], arguments: dict[str, Any]) -> dict[str,
 
 
 def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    family = name.removeprefix("easygee_")
+    if name.startswith("easygee_") and family in gee_ops.ACTIONS:
+        result = _run_script("gee_ops.py", [family], timeout=1800 if family == "download" else 180,
+                             stdin=json.dumps(arguments, ensure_ascii=False))
+        return _tool_text(result["stdout"] or "EasyGEE operation failed.", is_error=result["returncode"] != 0)
+
     if name == "easygee_route_request":
         prompt = arguments.get("prompt")
         if not isinstance(prompt, str) or not prompt.strip():

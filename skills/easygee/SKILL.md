@@ -1,6 +1,6 @@
 ---
 name: easygee
-description: "Google Earth Engine (GEE) Python and geemap workflows: auth, Cloud project and quota setup, 5,000+ dataset discovery and verification, notebooks and scripts, map preview and Map Console, Drive/GCS/asset exports, Sentinel/Landsat/MODIS/SAR methods, JS-to-Python migration, local GIS handoff, and GeoAI remote-sensing methods (detection, segmentation, change detection, SAM, embeddings)."
+description: "Coordinate Google Earth Engine (GEE) and geemap workflows across Cloud projects, authorization, dataset discovery, asset management, export queues, Drive delivery, EECU and Map Console. 选择合适的 EasyGEE 工具，处理跨环节的地球引擎请求，交接现有脚本、地图和导出结果。"
 ---
 
 # EasyGEE
@@ -8,6 +8,30 @@ description: "Google Earth Engine (GEE) Python and geemap workflows: auth, Cloud
 Work with Google Earth Engine (GEE), the `earthengine-api` Python client, and
 `geemap` reproducibly and credential-safely. This file is a router: read only
 the reference named for the task.
+
+## Choose the smallest Earth Engine workflow
+
+Start with the user's current project, IDs and requested operation. Reuse existing
+context. Ask only for facts that change the action. Follow the linked skill when
+one stage dominates. Keep research decisions, general analysis and manuscript
+writing with the user or their other tools. Use optional method references only
+for a requested Earth Engine implementation.
+
+| Request | Workflow |
+| --- | --- |
+| Find, verify, migrate a dataset or check official updates | [gee-catalog](../gee-catalog/SKILL.md) |
+| Browse, import, organize or share assets | [gee-assets](../gee-assets/SKILL.md) |
+| Inspect or cancel a live operation | [gee-tasks](../gee-tasks/SKILL.md) |
+| Export images, recover a batch or verify local files | [gee-download](../gee-download/SKILL.md) |
+| Map, sample, compare, draw an AOI | [gee-map](../gee-map/SKILL.md) |
+| Credentials, projects, permissions, EE code or errors | [gee-doctor](../gee-doctor/SKILL.md) |
+| Usage, limits and workload history | [gee-quota](../gee-quota/SKILL.md) |
+| Partner Tier form, revision or renewal | [gee-partner](../gee-partner/SKILL.md) |
+
+For a multi-step request, carry the project, optional per-call account, asset IDs,
+operation names, job ID and verified paths across steps. Do not infer that an
+operation succeeded from a local record. The shared JSON adapter is documented
+in [Earth Engine operations](references/operations.md).
 
 ## Hard Safety Rules
 
@@ -28,8 +52,7 @@ the reference named for the task.
 
 ## How To Run
 
-- Prefer the `easygee_*` MCP tools (environment, auth plan, catalog, quota,
-  Map Console, preview) when the host exposes them.
+- Prefer the `easygee_*` MCP tools when the host exposes them.
 - Otherwise run the scripts below (relative to `skills/easygee/`) with the
   configured Python: `EASYGEE_PYTHON` or settings.json `pythonPath`.
 - Runtime locations are configurable: workspace `EASYGEE_WORKSPACE` /

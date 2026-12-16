@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Earth Engine project workflows
+
+- Package seven focused skills for catalogs, assets, tasks, downloads, maps, diagnostics and quotas. Keep Partner Tier support and optional vector handoff.
+- Add six MCP tools and a JSON command adapter. Preview asset changes, project switches, cancellations and export submissions before applying them.
+- Track image exports with project-scoped records and resumable request IDs. Verify Drive bytes and MD5, and optionally combine aligned shards with rasterio.
+- Show assets, live tasks and local jobs in the existing layer drawer. Add temporary raster swipe, timeline, explicit pixel sampling and a partial monthly batch readout.
+- Distinguish local defaults, authenticated requests, observed batch usage and verified files. No new background cloud polling.
+
+
 ### Map Console
 
 - Keep separate floating buttons and add contextual drawing controls,

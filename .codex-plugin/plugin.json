@@ -1,7 +1,7 @@
 {
   "name": "easygee",
-  "version": "0.5.2",
-  "description": "Google Earth Engine, geemap, GeoMaster, GeoAI Encyclopedia, and GEE Growth Diary workflows with bilingual 5,000+ dataset discovery, auth guidance, quota checks, Partner Tier applications, and a persistent high-performance Map Console.",
+  "version": "0.6.0",
+  "description": "Manage Google Earth Engine projects, datasets, assets, tasks, verified Drive downloads, quotas and Partner Tier requests from a single map workbench and local tools.",
   "author": {
     "name": "Liang"
   },
@@ -21,8 +21,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "EasyGEE",
-    "shortDescription": "Find GEE data, check quotas, draft Partner requests and build maps.",
-    "longDescription": "EasyGEE packages a Google Earth Engine and geemap workflow layer for agents, plus bundled GeoMaster, GeoAI Encyclopedia, and GEE Growth Diary skill snapshots. Its bilingual discovery engine searches more than 5,000 official and community catalog records by id, theme, or task; ranks provenance and deprecation; recommends role-based dataset bundles; compares products; and verifies asset ids. The GeoAI method layer routes remote-sensing tasks such as detection, segmentation, change detection, regression, SAM, embeddings, vision-language models, and QGIS GeoAI to the smallest relevant chapter while keeping GEE/export orchestration explicit. A dedicated multimodal vectorization skill turns local or GEE imagery annotations into CRS-aware GeoPackage and GeoJSON outputs with optional tiling and overlap deduplication. The gee-partner skill drafts and revises Partner Tier applications and renewals from research evidence and quota records. EasyGEE’s persistent Map Console supports configurable XYZ, TMS, ArcGIS, WMS, WMTS, raster PMTiles, and COG sources; basemap overlays and layer controls; lazy high-performance rendering; and credential-safe local profiles.",
+    "shortDescription": "Find Earth Engine data, manage assets and verify exports.",
+    "longDescription": "EasyGEE connects Google Earth Engine and geemap to your workspace. Search more than 5,000 official and community catalog records, verify bands, check project access and quotas, and follow exports from the cloud queue to verified GeoTIFFs on disk. Open the Map Console to draw an AOI, browse assets, compare visible layers and inspect pixels. Dedicated skills cover diagnostics, Partner Tier applications and GIS handoff. Preview changes before applying them.",
     "developerName": "Liang",
     "category": "Science",
     "capabilities": [
@@ -34,9 +34,9 @@
     "privacyPolicyURL": "https://github.com/Rimagination/easygee",
     "termsOfServiceURL": "https://github.com/Rimagination/easygee",
     "defaultPrompt": [
-      "帮我授权 geemap 到 Earth Engine 项目",
-      "从 5000 多个 GEE 数据集中推荐适合当前任务的数据组合",
-      "打开 EasyGEE 地图工作台（Map Console）"
+      "查看当前 GEE 项目的资产、存储空间和失败任务",
+      "检查这批 Earth Engine 导出，继续下载并校验文件",
+      "打开 EasyGEE 地图工作台，对比两个日期的图层"
     ],
     "brandColor": "#0F766E",
     "composerIcon": "./assets/logo.png",

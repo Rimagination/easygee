@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyGEE Catalog"
+  short_description: "Find Earth Engine collections, inspect bands and migrate retired IDs"
+  default_prompt: "使用 $gee-catalog 核验 GEE 数据集 ID、波段和可替换的旧版本。"

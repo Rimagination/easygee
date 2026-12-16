@@ -8,7 +8,7 @@
 
   **中文** · [English](./README_en.md)
 
-  面向 AI Agent 的 Google Earth Engine / geemap 工作台插件。
+  从查找数据到核验下载，在一个插件里管理 Google Earth Engine 项目。
 
   [能力](#能力) · [结构](#结构) · [使用](#使用) · [安全](#安全) · [致谢](#致谢)
 </div>
@@ -17,11 +17,30 @@
 
 | 你要完成的工作 | 插件内的技能 |
 | --- | --- |
-| 检索数据、授权、查配额、计算与制图 | [easygee](./skills/easygee/SKILL.md) |
+| 选择项目，衔接多个 GEE 操作 | [easygee](./skills/easygee/SKILL.md) |
+| 检索数据集，核对波段、版本和迁移路径 | [gee-catalog](./skills/gee-catalog/SKILL.md) |
+| 浏览、收藏、入库、批量整理和共享资产 | [gee-assets](./skills/gee-assets/SKILL.md) |
+| 查看云端队列，排查失败和取消任务 | [gee-tasks](./skills/gee-tasks/SKILL.md) |
+| 分批导出影像，续传、校验和拼接 Drive 分片 | [gee-download](./skills/gee-download/SKILL.md) |
+| 绘制区域，卷帘对比，按时间查看图层，查询像元 | [gee-map](./skills/gee-map/SKILL.md) |
+| 排查账号、权限和脚本错误，转换常用 EE 代码 | [gee-doctor](./skills/gee-doctor/SKILL.md) |
+| 查看配额和近期可见的批处理用量 | [gee-quota](./skills/gee-quota/SKILL.md) |
 | 起草 Partner 申请、修改拒稿、核对批复或续期 | [gee-partner](./skills/gee-partner/SKILL.md) |
 | 从影像提取边界，导出带坐标系的矢量文件 | [multimodal-geo-vector](./skills/multimodal-geo-vector/SKILL.md) |
 
-安装一次即可使用这三个技能。直接说出研究目标，Agent 会根据任务选择技能。查询配额或检查申请进度时无需打开地图。
+描述要完成的 GEE 操作，插件会选择对应技能。查配额、核对批复、检查云端队列都可以直接在对话里完成。通用分析和研究写作交给你惯用的工具。
+
+### 常用操作
+
+- **项目与资产** 先确认当前项目和账号。打开图层面板，可以浏览项目文件夹、影像集合及已知共享路径。复制、移动、入库和指定成员共享均可先预览。
+- **任务与下载** 区分云端任务和本地导出记录。给出已核验的影像 ID、矩形范围和尺度后，按批次导出到 Google Drive。下载支持断点续传、文件大小和 MD5 核验。同一影像的规则分片可用可选依赖 `rasterio` 拼接。
+- **地图与用量** 比较最上方两个可见栅格，按开始日期浏览图层，点击查看器中的查询按钮读取像元。月度批处理小计仅覆盖近期可见、带有计量信息的任务，无法据此确定项目余额。
+
+[查看工具参数、操作范围和交接方式](./skills/easygee/references/operations.md)
+
+<details>
+<summary>其他现有能力与参考资料</summary>
+
 
 - 在 5,000 多个 GEE 官方与社区目录记录中，按数据集 ID、名称、主题或中英文任务检索；排序会考虑来源、弃用状态和匹配证据。
 - 把完整任务拆成数据角色组合，例如洪水风险的灾情、长期基线、地形、降雨和人口/建筑暴露，并支持候选比较与最终资产核验。
@@ -35,6 +54,8 @@
 - 内置 GeoAI Encyclopedia 作为遥感 AI 方法层，覆盖图像识别、目标检测、语义/实例分割、变化检测、像素回归、SAM、卫星嵌入、视觉语言模型和 QGIS GeoAI；按任务只加载相关章节，并明确 GEE 到本地模型的交接契约。
 - 内置 GEE Growth Diary skill，将 GEEer成长日记 153 篇 GEE 文章蒸馏为数据集选择、指数、时序、分类、水体、图表和导出方法库。
 - 内置遥感方法卡与可视化案例，覆盖 Landsat 去云、Sentinel-2 去云、HLS 跨传感器一致化、时间合成、Sentinel-1 SAR 以及 Landsat/Sentinel-2 对比。
+
+</details>
 
 ## 结构
 
@@ -54,6 +75,8 @@ easygee/
 │   │   ├── references/  # 按需读取的方法资料
 │   │   ├── assets/      # 地图工作台前端模板
 │   │   └── scripts/     # 数据检索、任务路由、案例和离线评测
+│   ├── gee-assets/ · gee-catalog/ · gee-doctor/ · gee-download/
+│   ├── gee-map/ · gee-quota/ · gee-tasks/
 │   ├── gee-partner/     # 非商业 Partner Tier 申请、重申与续期
 │   └── multimodal-geo-vector/ # 影像标注转 CRS 矢量
 ├── extras/

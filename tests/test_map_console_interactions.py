@@ -196,3 +196,75 @@ def test_undo_last_line_sends_explicit_clear_after_inflight_save(page):
     cleared = clearing.value.post_data_json["state"]
     assert cleared["measurements"] == []
     assert cleared["sessionReason"] == "measurements-cleared"
+
+
+def test_project_views_are_read_only_and_keep_ledger_separate(page):
+    reads = []
+
+    def handler(route):
+        args = route.request.post_data_json
+        reads.append(args)
+        key = (args["family"], args["action"])
+        fake = {
+            ("assets", "list"): {"assets": [{"name": "projects/ui-test/assets/sample", "type": "FOLDER"}]},
+            ("assets", "quota"): {"asset_count": {"usage": 5, "limit": 10}, "asset_size": {"usage": 0, "limit": 32}},
+            ("tasks", "list"): {"tasks": [{"description": "One", "name": "op", "state": "FAILED"}], "total_matched": 1},
+            ("download", "jobs"): {"jobs": [{"job": "offline", "folder": "One", "submitted": 1, "images": 4}]},
+            ("quota", "history"): {"batch_eecu_hours": 0},
+        }
+        route.fulfill(json={"ok": True, **fake[key]})
+
+    page.route("**/api/project/read", handler)
+    page.click("#layers-btn")
+    assert not reads
+    page.click('[data-project-tab="assets"]')
+    page.click("#project-items button")
+    assert page.input_value("#project-parent").endswith("/sample")
+    page.click("#project-storage")
+    page.wait_for_selector('#project-items :text("5 / 10")')
+    page.click('[data-project-tab="tasks"]')
+    page.wait_for_selector('#project-items :text("FAILED")')
+    page.click('[data-project-tab="jobs"]')
+    page.wait_for_selector('#project-items :text("offline")')
+    assert "FAILED" not in page.inner_text("#project-items")
+    assert page.evaluate("document.querySelector('.layers-panel').scrollWidth <= document.querySelector('.layers-panel').clientWidth")
+    page.click("#quota-btn")
+    page.click("#usage-read")
+    page.wait_for_selector('#usage-result:text("0 EECU-h")')
+    assert all("apply" not in r for r in reads)
+
+
+def test_compare_restores_tiles_and_sampling_requires_a_click(page):
+    page.set_viewport_size({"width": 1152, "height": 760})
+    page.evaluate("""() => {
+      for (const year of [2021, 2023]) EasyGEE.addGeneratedLayer({
+        id: 'demo' + year, type:'ee-raster', name:'Example ' + year, dataset:'TEST/' + year,
+        recipe:{kind:'preview',startDate: year + '-01-01'}, tileUrl:'/tiles/{z}/{x}/{y}.png'
+      });
+    }""")
+    before = page.evaluate("EasyGEE.getProjectState().layers")
+    page.click("#layers-btn")
+    page.select_option("#compare-mode", "swipe")
+    assert page.locator('.leaflet-layer[style*="clip-path"]').count() == 2
+    page.select_option("#compare-mode", "time")
+    assert "2021" in page.text_content("#compare-label")
+    page.press("#compare-range", "ArrowRight")
+    assert "2023" in page.text_content("#compare-label")
+    page.keyboard.press("Escape")
+    assert page.locator('.leaflet-layer[style*="clip-path"],.leaflet-layer[style*="visibility: hidden"]').count() == 0
+    assert page.evaluate("EasyGEE.getProjectState().layers") == before
+    samples = []
+
+    def sample(route):
+        samples.append(route.request.post_data_json)
+        route.fulfill(json={"ok": True, "method": "image", "scale": 30, "values": {"band": 0}})
+
+    page.route("**/api/project/read", sample)
+    page.click("#inspector-btn")
+    assert page.is_disabled("#pixel-read")
+    page.mouse.click(280, 230)
+    assert not samples
+    page.click("#pixel-read")
+    page.wait_for_selector('#pixel-result:text("band")')
+    assert samples[0]["params"]["datasetId"] == "TEST/2023"
+    assert "0" in page.inner_text("#pixel-result")

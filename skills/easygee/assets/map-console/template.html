@@ -207,8 +207,44 @@ __EASYGEE_SHELL_CSS__
     <aside class="panel left layers-panel">
       <div class="panel-head"><div class="panel-title" data-i18n="panel.layers">Layers</div><span class="tag" id="layer-count"></span><button class="icon-btn panel-close mobile-only" data-close-panel="layers-panel" title="Close" aria-label="Close" data-i18n-title="tool.close">__EASYGEE_ICON_CLOSE__</button></div>
       <div class="panel-body">
-        <div class="section-title" data-i18n="section.layerStack">Layer Stack</div>
-        <div class="layer-list" id="layer-list"></div>
+        <div class="project-tabs" role="group" aria-label="Earth Engine">
+          <button type="button" data-project-tab="layers" aria-pressed="true" data-i18n="panel.layers">Layers</button>
+          <button type="button" data-project-tab="assets" aria-pressed="false" data-i18n="project.assets">Assets</button>
+          <button type="button" data-project-tab="tasks" aria-pressed="false" data-i18n="project.tasks">Cloud tasks</button>
+          <button type="button" data-project-tab="jobs" aria-pressed="false" data-i18n="project.jobs">Downloads</button>
+        </div>
+        <div id="project-stack">
+          <div class="compare-tools" id="compare-tools" hidden>
+            <select id="compare-mode" aria-label="Compare" data-i18n-title="project.compare">
+              <option value="" data-i18n="project.compare">Compare visible layers</option>
+              <option value="swipe" data-i18n="project.swipe">Swipe</option>
+              <option value="time" data-i18n="project.time">Timeline</option>
+            </select>
+            <input type="range" id="compare-range" min="0" max="100" value="50" aria-label="Position" hidden>
+            <div class="project-note" id="compare-label" role="status" hidden></div>
+          </div>
+          <div class="section-title" data-i18n="section.layerStack">Layer Stack</div>
+          <div class="layer-list" id="layer-list"></div>
+        </div>
+        <div id="project-browser" hidden>
+          <div class="project-note" id="project-context"></div>
+          <form id="project-form">
+            <input id="project-parent" aria-label="Asset folder ID" autocomplete="off" spellcheck="false">
+            <div class="project-row">
+              <input id="project-query" type="search" aria-label="Filter" autocomplete="off">
+              <button class="project-link" id="project-refresh" data-i18n="project.refresh">Refresh</button>
+            </div>
+          </form>
+          <div class="project-row" id="asset-shortcuts">
+            <button class="project-link" id="project-root" data-i18n="project.root">Root</button>
+            <button class="project-link" id="project-up" data-i18n="project.up">Up</button>
+            <button class="project-link" id="project-stars" data-i18n="project.stars">Favorites</button>
+            <button class="project-link" id="project-storage" data-i18n="project.storage">Storage</button>
+          </div>
+          <div class="project-note" role="status" id="project-feedback"></div>
+          <div id="project-items"></div>
+          <button class="project-link" id="project-more" data-i18n="project.more" hidden>Load more</button>
+        </div>
       </div>
     </aside>
 
@@ -245,6 +281,13 @@ __EASYGEE_SHELL_CSS__
             <div class="kv-row"><div class="kv-key" data-i18n="key.longitude">Longitude</div><div class="kv-value" id="lon-value">-</div></div>
             <div class="kv-row"><div class="kv-key" data-i18n="key.zoom">Zoom</div><div class="kv-value" id="zoom-value">-</div></div>
           </div>
+        </section>
+        <section class="right-card" id="pixel-tools">
+          <div class="project-row">
+            <button class="project-link" id="pixel-read" data-i18n="project.pixel" disabled>Sample layer</button>
+            <label><input id="pixel-scale" type="number" value="30" min="1" max="100000" aria-label="Scale"> m</label>
+          </div>
+          <div class="project-note" id="pixel-result" role="status"></div>
         </section>
         <section class="right-card">
           <h2 data-i18n="card.activeLayer">Active Layer</h2>
@@ -291,6 +334,10 @@ __EASYGEE_SHELL_CSS__
           <div class="quota-stat"><span data-i18n="quota.alerts">Alerts</span><strong id="quota-remaining-summary">-</strong></div>
         </div>
         <div class="quota-summary" id="quota-summary"></div>
+        <div class="project-row" id="usage-readout">
+          <button class="project-link" id="usage-read" data-i18n="project.usage">This month’s batch usage</button>
+          <span class="project-note" id="usage-result" role="status"></span>
+        </div>
         <div class="quota-list" id="quota-list"></div>
       </section>
     </footer>

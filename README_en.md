@@ -8,7 +8,7 @@
 
   [中文](./README.md) · **English**
 
-  A Google Earth Engine / geemap workbench plugin for AI agents.
+  Manage Google Earth Engine projects from dataset discovery to verified downloads.
 
   [Capabilities](#capabilities) · [Layout](#layout) · [Usage](#usage) · [Security](#security) · [Acknowledgements](#acknowledgements)
 </div>
@@ -17,11 +17,30 @@
 
 | Task | Bundled skill |
 | --- | --- |
-| Find datasets, authorize, check quotas, analyze and map | [easygee](./skills/easygee/SKILL.md) |
+| Coordinate a project across several Earth Engine operations | [easygee](./skills/easygee/SKILL.md) |
+| Search catalogs, verify bands and check migrations | [gee-catalog](./skills/gee-catalog/SKILL.md) |
+| Browse, pin, ingest, organize and share assets | [gee-assets](./skills/gee-assets/SKILL.md) |
+| Inspect live operations, diagnose failures and request cancellation | [gee-tasks](./skills/gee-tasks/SKILL.md) |
+| Export images in batches, resume Drive transfers and verify shards | [gee-download](./skills/gee-download/SKILL.md) |
+| Draw an AOI, compare layers, browse dates and sample pixels | [gee-map](./skills/gee-map/SKILL.md) |
+| Check identities, permissions and code, convert simple EE snippets | [gee-doctor](./skills/gee-doctor/SKILL.md) |
+| Check quota and partial batch history | [gee-quota](./skills/gee-quota/SKILL.md) |
 | Apply for Partner Tier, respond to a rejection, check approval or renew | [gee-partner](./skills/gee-partner/SKILL.md) |
 | Trace imagery and export georeferenced vectors | [multimodal-geo-vector](./skills/multimodal-geo-vector/SKILL.md) |
 
-One installation provides all three skills. Describe your goal and the agent selects the relevant workflow. Quota and application checks can run without opening the Map Console.
+Describe the Earth Engine operation and EasyGEE selects the relevant skill. Check quotas, approvals and the cloud queue without opening a map. Use your preferred tools for general analysis and research writing.
+
+### Everyday workflows
+
+- **Projects and assets** Check the active project and identity. Use the Layers drawer to browse folders, image collections and known shared paths. Preview asset changes before applying them.
+- **Tasks and delivery** Keep cloud status separate from local jobs. Export explicit image IDs using a bounding box and scale. Resume Drive downloads, verify size and MD5, and optionally combine aligned shards with `rasterio`.
+- **Maps and usage** Swipe the top two visible rasters, browse dates and explicitly sample a point. A subtotal from recent visible batch jobs cannot establish remaining project quota.
+
+[Tool arguments, scope and handoff](./skills/easygee/references/operations.md)
+
+<details>
+<summary>Additional capabilities and reference material</summary>
+
 
 - Search 5,000+ official and community GEE records by dataset id, name, theme, or bilingual task, with provenance, deprecation, and match evidence in the ranking.
 - Turn an outcome into role-based data bundles—for example flood event, historical baseline, terrain, rainfall, and population/building exposure—and compare or verify candidates before coding.
@@ -35,6 +54,8 @@ One installation provides all three skills. Describe your goal and the agent sel
 - Bundle the GeoAI Encyclopedia as EasyGEE's task-method layer for image recognition, object detection, semantic/instance segmentation, change detection, pixel regression, SAM, satellite embeddings, vision-language models, and QGIS GeoAI. The router loads only the relevant chapter and keeps GEE/export orchestration separate from local model execution.
 - Bundle GEE Growth Diary as a distilled method skill from 153 GEEer成长日记 articles covering dataset choice, indices, time series, classification, water extraction, charts, and exports.
 - Bundle remote-sensing method cards and visual teaching cases for Landsat cloud masking, Sentinel-2 cloud masking, HLS cross-sensor harmonization, temporal compositing, Sentinel-1 SAR, and Landsat/Sentinel-2 comparison.
+
+</details>
 
 ## Layout
 
@@ -54,6 +75,8 @@ easygee/
 │   │   ├── references/  # method references read on demand
 │   │   ├── assets/      # Map Console front-end templates
 │   │   └── scripts/     # catalog search, task routing, cases, and offline evaluation
+│   ├── gee-assets/ · gee-catalog/ · gee-doctor/ · gee-download/
+│   ├── gee-map/ · gee-quota/ · gee-tasks/
 │   ├── gee-partner/     # Partner Tier applications, revisions, and renewals
 │   └── multimodal-geo-vector/ # imagery annotations to CRS-aware vectors
 ├── extras/

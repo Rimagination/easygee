@@ -8,7 +8,7 @@
     {
       "name": "easygee",
       "source": "./",
-      "description": "Google Earth Engine and geemap workflows: dataset discovery, auth and quota checks, Partner Tier applications, map console, and GeoAI methods."
+      "description": "Manage Google Earth Engine projects, datasets, assets, tasks, verified Drive downloads, quotas and Partner Tier requests from a single map workbench and local tools."
     }
   ]
 }

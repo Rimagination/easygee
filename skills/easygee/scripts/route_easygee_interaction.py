@@ -90,6 +90,10 @@ MAP_KEYWORDS = (
 MAP_CONSOLE_KEYWORDS = (
     "map console",
     "map workbench",
+    "卷帘",
+    "像元查询",
+    "图层时间轴",
+    "layer swipe",
     "open map",
     "open the map",
     "打开地图",
@@ -211,17 +215,26 @@ def support_route(text: str) -> Route | None:
         topic, artifact, action = "gee-partner", "partner_request", (
             "Use skills/gee-partner/SKILL.md for the requested application, review, verification or renewal."
         )
+    elif hits(text, ("报错", "错误", "失败原因", "权限不足", "为什么失败", "排错", "诊断", "切换项目", "切换账号",
+                     "转成python", "转成javascript", "代码审查", "debug", "diagnose", "convert", "switch project", "api reference")):
+        topic, artifact, action = "gee-doctor", "diagnosis", "Use easygee_doctor to diagnose access, API or code without running supplied code."
+    elif hits(text, ("导出任务", "云任务", "取消任务", "任务列表", "任务状态", "任务队列", "任务失败", "task status", "cancel task", "operations")):
+        topic, artifact, action = "gee-tasks", "operations", "Use easygee_tasks for live state. Only retry reproducible failed jobs with easygee_download."
+    elif hits(text, ("下载", "断点续传", "断点续跑", "批量导出", "重试导出", "download", "batch export", "resume export")):
+        topic, artifact, action = "gee-download", "export_plan", "Use easygee_download for image plans and verified Drive downloads."
+    elif hits(text, ("资产", "asset", "asset manager", "收藏夹", "上传到gee")):
+        topic, artifact, action = "gee-assets", "assets", "Use easygee_assets. Inspect the project and preview changes before applying."
     elif hits(text, ("quota", "eecu", "tier", "配额", "额度", "用量", "项目等级", "项目层级", "算力")):
         topic, artifact, action = "quota", "quota_report", (
-            "Use easygee_quota_summary. Distinguish live limits, measured usage and reference defaults."
+            "Use easygee_quota_summary and easygee_quota for partial history. Distinguish live limits, measured usage and reference defaults."
         )
     elif hits(text, ("authorization", "authenticate", "auth", "login", "credentials", "授权", "登录", "认证", "环境检查")):
         topic, artifact, action = "auth", "environment_check", (
             "Check the local environment and authorization plan without starting OAuth."
         )
-    elif hits(text, ("dataset", "catalog", "数据集", "目录检索")):
+    elif hits(text, ("dataset", "catalog", "数据集", "目录检索", "废弃", "弃用", "波段列表", "更新目录", "版本更新")):
         topic, artifact, action = "catalog", "dataset_candidates", (
-            "Search or compare catalog records and distinguish catalog matches from live verification."
+            "Use gee-catalog to inspect migration candidates, bands and official updates. Distinguish cached and live records."
         )
     else:
         return None
@@ -307,7 +320,7 @@ def route(prompt: str) -> Route:
             "Open or update the EasyGEE 地图工作台 (Map Console) after the computation produces something worth seeing.",
         ]
         note = "Compute first, then hand off to the EasyGEE 地图工作台 when visual inspection improves the answer."
-    elif map_hits or aoi_hits:
+    elif map_hits or aoi_hits or map_console_hits:
         mode = "map_first"
         browser_policy = "open_for_aoi" if aoi_hits and not map_hits else "open_or_update"
         add_unique(artifacts, "map_layer")
