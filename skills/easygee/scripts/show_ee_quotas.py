@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -27,6 +28,7 @@ import easygee_project
 
 
 DEFAULT_SERVICE = "earthengine.googleapis.com"
+MONTHLY_EECU_METRIC = DEFAULT_SERVICE + "/monthly_eecu_usage_time"
 CONSOLE_URL = "https://console.cloud.google.com/iam-admin/quotas"
 CLOUD_QUOTAS_ENDPOINT = "https://cloudquotas.googleapis.com/v1"
 MONITORING_ENDPOINT = "https://monitoring.googleapis.com/v3"
@@ -315,8 +317,7 @@ def get_config_project(gcloud: str) -> str | None:
 def get_access_token(gcloud: str) -> tuple[str | None, str | None]:
     result = run_gcloud(gcloud, ["auth", "print-access-token"], timeout=30)
     if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip()
-        return None, detail or "gcloud auth print-access-token failed"
+        return None, "Could not obtain a Google Cloud access token. Check gcloud authentication."
     token = result.stdout.strip()
     return (token or None), None
 
@@ -389,7 +390,9 @@ def normalize_quota_infos(items: list[dict[str, Any]], source: str) -> list[Quot
                 details = dims_info.get("details") or {}
                 value = details.get("value")
                 if value is None:
-                    value = dims_info.get("value") or dims_info.get("quotaValue")
+                    value = dims_info.get("value")
+                if value is None:
+                    value = dims_info.get("quotaValue")
                 rows.append(
                     QuotaRow(
                         str(quota),
@@ -403,7 +406,7 @@ def normalize_quota_infos(items: list[dict[str, Any]], source: str) -> list[Quot
                     )
                 )
         else:
-            value = item.get("value") or item.get("quotaValue") or item.get("effectiveLimit")
+            value = next((item[k] for k in ("value", "quotaValue", "effectiveLimit") if item.get(k) is not None), None)
             rows.append(
                 QuotaRow(
                     str(quota),
@@ -553,12 +556,15 @@ def build_report(args: argparse.Namespace) -> QuotaReport:
     gcloud = find_gcloud()
 
     if not project:
-        resolved = easygee_project.resolve_project(None, remember_discovered=True)
-        if easygee_project.is_concrete_project(resolved.project):
+        if args.no_live:
+            resolved = easygee_project.project_from_env() or easygee_project.project_from_settings()
+        else:
+            resolved = easygee_project.resolve_project(None, remember_discovered=False)
+        if resolved and easygee_project.is_concrete_project(resolved.project):
             project = resolved.project
             warnings.append(f"Using locally configured project from {resolved.source}.")
 
-    if not project and gcloud:
+    if not args.no_live and not project and gcloud:
         project = get_config_project(gcloud)
         if project:
             warnings.append("Using gcloud configured project.")
@@ -587,8 +593,10 @@ def build_report(args: argparse.Namespace) -> QuotaReport:
             usage_rows, usage_error = monitoring_usage_rows(gcloud, project, service, args.minutes)
             if usage_rows:
                 usage_source = "Cloud Monitoring API"
-            elif usage_error:
+            if usage_error:
                 warnings.append(usage_error)
+            elif not usage_rows:
+                warnings.append("Cloud Monitoring returned no usage samples in the selected window; usage is unknown.")
 
     return QuotaReport(
         project=project,
@@ -641,6 +649,28 @@ def print_table(headers: list[str], rows: list[list[str]], max_width: int = 36) 
         print("  " + " | ".join(row[index].ljust(widths[index]) for index in range(len(headers))))
 
 
+def monthly_eecu_limit_hours(report: QuotaReport) -> float | None:
+    """Only convert an unambiguous live limit, never usage or a tier label."""
+    if report.service != DEFAULT_SERVICE or not report.live_source:
+        return None
+    rows = [row for row in report.live_quotas if row.metric == MONTHLY_EECU_METRIC]
+    if any(row.unit not in {"s{CPU}", "s", "seconds"} for row in rows):
+        return None
+    values = {row.value for row in rows}
+    if len(values) != 1:
+        return None
+    raw = values.pop()
+    if is_unlimited_quota_value(raw):
+        return None
+    try:
+        seconds = float(raw.replace(",", ""))
+    except ValueError:
+        return None
+    if not math.isfinite(seconds) or not 0 <= seconds < UNLIMITED_QUOTA_THRESHOLD:
+        return None
+    return seconds / 3600
+
+
 def print_text(report: QuotaReport) -> None:
     print("Earth Engine quota report")
     print(f"  project: {report.project or 'UNKNOWN'}")
@@ -649,6 +679,9 @@ def print_text(report: QuotaReport) -> None:
     print(f"  live quota source: {report.live_source or 'not available'}")
     print(f"  usage source: {report.usage_source or 'not requested/available'}")
     print("")
+    hours = monthly_eecu_limit_hours(report)
+    if hours is not None:
+        print(f"Monthly EECU limit: {hours:,.2f} EECU-hours")
     if report.live_quotas:
         print("Live quota values")
         print_table(
@@ -670,7 +703,7 @@ def print_text(report: QuotaReport) -> None:
         print("")
     elif report.usage_source is None:
         print("Recent usage")
-        print("  Not requested. Re-run with --include-usage to query Cloud Monitoring quota metrics.")
+        print("  No samples available. Use --include-usage and check the warnings below.")
         print("")
 
     if report.default_quotas:
@@ -699,6 +732,7 @@ def report_to_json(report: QuotaReport) -> dict[str, Any]:
         "service": report.service,
         "console_url": report.console_url,
         "live_source": report.live_source,
+        "monthly_eecu_limit_hours": monthly_eecu_limit_hours(report),
         "live_quotas": [asdict(row) for row in report.live_quotas],
         "usage_source": report.usage_source,
         "usage_rows": [asdict(row) for row in report.usage_rows],

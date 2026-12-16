@@ -57,3 +57,9 @@ def test_existing_legacy_gcloud_install_is_still_found(user_dir: Path, tmp_path:
     legacy_bin.mkdir(parents=True)
     (legacy_bin / "gcloud.cmd").write_text("@echo off\n", encoding="utf-8")
     assert project.gcloud_root() == tmp_path / "legacy-sdk"
+
+
+def test_windows_settings_with_utf8_bom(user_dir: Path) -> None:
+    user_dir.mkdir()
+    (user_dir / "settings.json").write_text('{"pythonPath": "chosen"}', encoding="utf-8-sig")
+    assert project.configured_python() == "chosen"

@@ -1,6 +1,6 @@
 {
   "name": "easygee",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Google Earth Engine and geemap workflow bundle with bilingual 5,000+ dataset discovery, Partner Tier applications, multimodal CRS-vector export, a persistent high-performance Map Console, GeoMaster, GeoAI Encyclopedia, GEE Growth Diary, and a local MCP server.",
   "author": {
     "name": "Liang"

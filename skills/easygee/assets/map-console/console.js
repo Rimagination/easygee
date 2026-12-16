@@ -219,11 +219,11 @@
         "mode.layerExtentUnavailable": "无法获取图层范围：:layer",
         "quota.project": "项目：:project",
         "quota.tier": "用量层级：:tier",
-        "quota.tierInferred": "用量层级：:tier",
+        "quota.tierInferred": "按额度推测的层级 · :tier",
         "quota.tierUnknown": "用量层级：待连接",
         "quota.items": "额度项",
         "quota.summaryLiveUsage": "实时用量可用",
-        "quota.summaryLiveLimit": "实时额度可用；用量未接通",
+        "quota.summaryLiveLimit": "已取得实时额度，暂无用量数据",
         "quota.summaryDefault": "默认额度；剩余未知",
         "quota.summaryEmpty": "配额数据不可用",
         "quota.issueCloudLogin": "需登录 Google Cloud CLI",
@@ -249,10 +249,10 @@
         "quota.unlimited": "无限",
         "quota.usageMissing": "用量未接通",
         "quota.usageUnavailable": "用量未提供",
-        "quota.noUsageYet": "暂无用量",
+        "quota.noUsageYet": "暂无用量记录",
         "quota.limitOnlyState": "仅额度",
         "quota.unlimitedState": "无限额度",
-        "quota.noUsageState": "未产生",
+        "quota.noUsageState": "仅额度",
         "quota.okState": "余量正常",
         "quota.warnState": "接近上限",
         "quota.notAvailable": "不可用",
@@ -636,11 +636,11 @@
         "mode.layerExtentUnavailable": "Layer extent unavailable: :layer",
         "quota.project": "Project: :project",
         "quota.tier": "Usage tier: :tier",
-        "quota.tierInferred": "Usage tier: :tier",
+        "quota.tierInferred": "Estimated tier · :tier",
         "quota.tierUnknown": "Usage tier: pending",
         "quota.items": "Quota items",
         "quota.summaryLiveUsage": "Live usage available",
-        "quota.summaryLiveLimit": "Live limits available; usage unavailable",
+        "quota.summaryLiveLimit": "Live limits available, usage unknown",
         "quota.summaryDefault": "Default limits; remaining unknown",
         "quota.summaryEmpty": "Quota data unavailable",
         "quota.issueCloudLogin": "Google Cloud CLI login required",
@@ -666,10 +666,10 @@
         "quota.unlimited": "Unlimited",
         "quota.usageMissing": "Usage unavailable",
         "quota.usageUnavailable": "Usage not provided",
-        "quota.noUsageYet": "No usage yet",
+        "quota.noUsageYet": "No samples",
         "quota.limitOnlyState": "Limit only",
         "quota.unlimitedState": "Unlimited",
-        "quota.noUsageState": "No usage",
+        "quota.noUsageState": "Limit only",
         "quota.okState": "Healthy",
         "quota.warnState": "Near limit",
         "quota.notAvailable": "N/A",
@@ -3787,7 +3787,8 @@
     function quotaUnitLabel(unit) {
       const text = String(unit || '').trim();
       if (currentLang !== 'zh') return text;
-      if (text === 's{CPU}') return 'CPU秒';
+      if (text === 's{CPU}') return 'CPU 秒';
+      if (text === 'tasks on average') return '个任务（平均）';
       if (text === 'slot-seconds/day (350 slot-hours)') return '槽秒/日';
       if (text === 'seconds/day') return '秒/日';
       if (text === 'concurrent requests') return '并发请求';
@@ -3795,13 +3796,19 @@
       if (text === 'assets') return '项';
       return text;
     }
-    function compactQuotaValue(value) {
+    function compactQuotaValue(value, row) {
       const text = String(value || '').trim();
       if (!text || text === 'N/A') return t('quota.notAvailable');
       if (text.toLowerCase().includes('unlimited') || text === '∞') return t('quota.unlimited');
       const number = parseQuotaNumber(text);
       if (number === null) return text;
       const suffix = text.replace(/^[\s,0-9.eE+\-]+/, '').trim();
+      if (suffix === 's{CPU}' && /eecu/i.test(row.metric || row.name)) {
+        const hours = number / 3600;
+        const display = hours.toLocaleString(currentLang === 'zh' ? 'zh-CN' : 'en-US', { maximumFractionDigits: 2 });
+        if (number > 0 && hours < 0.01) return currentLang === 'zh' ? '<0.01 EECU 小时' : '<0.01 EECU-h';
+        return currentLang === 'zh' ? display + ' EECU 小时' : display + ' EECU-h';
+      }
       const unit = quotaUnitLabel(suffix);
       return `${compactQuotaNumber(number)}${unit ? ` ${unit}` : ''}`;
     }
@@ -3837,7 +3844,7 @@
     function renderQuota() {
       const rows = quotaRows();
       const summary = quotaSummaryText();
-      const measuredRows = rows.filter(row => quotaPercentForRow(row) !== null);
+      const measuredRows = rows.filter(row => !row.inferredZeroUsage && quotaPercentForRow(row) !== null);
       const alertCount = measuredRows.filter(row => quotaPercentForRow(row) >= 80).length;
       const maxPercent = measuredRows.length ? Math.max(...measuredRows.map(row => quotaPercentForRow(row))) : null;
       $('quota-project').textContent = t('quota.project', { project: STATE.project });
@@ -3848,7 +3855,7 @@
         : t('quota.notAvailable');
       $('quota-remaining-summary').textContent = alertCount
         ? t('quota.alertCount', { count: alertCount })
-        : t('quota.noAlerts');
+        : measuredRows.length ? t('quota.noAlerts') : t('quota.notAvailable');
       $('quota-summary').textContent = maxPercent === null
         ? summary
         : `${summary} · ${t('quota.maxUsed', { percent: quotaPercentText(maxPercent) })}`;
@@ -3861,9 +3868,9 @@
       $('quota-btn').title = quotaTitle;
       $('quota-btn').setAttribute('aria-label', quotaTitle);
       const usageSourceAvailable = Boolean(STATE.quota?.usageSource);
-      $('quota-list').innerHTML = rows.length ? rows.slice(0, 5).map(row => {
+      $('quota-list').innerHTML = rows.length ? rows.map(row => {
         const percent = quotaPercentForRow(row);
-        const hasPercent = percent !== null;
+        const hasPercent = !row.inferredZeroUsage && percent !== null;
         const hasUsage = knownQuotaValue(row.used) && row.usageKnown !== false;
         const name = quotaName(row);
         const safePercent = hasPercent ? Math.max(0, Math.min(100, percent)) : 0;
@@ -3871,18 +3878,18 @@
         const meterWidth = hasPercent && safePercent > 0 ? `max(2px, ${trimNumber(barPercent.toFixed(2))}%)` : '0';
         const rowClass = `${escapeHtml(row.status || 'unknown')} ${hasPercent ? 'measured' : 'unknown'}`;
         const usage = row.unlimited && hasUsage
-          ? t('quota.usedUnlimited', { used: compactQuotaValue(row.used) })
+          ? t('quota.usedUnlimited', { used: compactQuotaValue(row.used, row) })
           : hasPercent
           ? t('quota.usedOfTotal', {
-              used: compactQuotaValue(row.used),
-              total: compactQuotaValue(row.limit),
+              used: compactQuotaValue(row.used, row),
+              total: compactQuotaValue(row.limit, row),
               percent: quotaPercentText(percent),
             })
-          : t('quota.totalOnly', { total: compactQuotaValue(row.limit) });
+          : t('quota.totalOnly', { total: compactQuotaValue(row.limit, row) });
         const remaining = row.unlimited
           ? t('quota.remainingUnlimited')
           : hasPercent
-          ? t('quota.remainingValue', { remaining: compactQuotaValue(row.remaining) })
+          ? t('quota.remainingValue', { remaining: compactQuotaValue(row.remaining, row) })
           : t(row.inferredZeroUsage ? 'quota.noUsageYet' : usageSourceAvailable ? 'quota.usageUnavailable' : 'quota.usageMissing');
         const status = row.unlimited
           ? t('quota.unlimitedState')
@@ -5109,6 +5116,7 @@
     }
 
     async function refreshCatalogFromApi() {
+      if (STATE.catalogSource?.localOnly) return;
       try {
         const response = await fetch('/api/catalog');
         if (!response.ok) return false;

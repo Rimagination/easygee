@@ -15,12 +15,18 @@
 
 ## Capabilities
 
-EasyGEE packages Google Earth Engine, geemap, GeoMaster method knowledge, and a local browser map console into one reusable agent plugin. It is not trying to clone the classic GEE Code Editor. It helps agents turn natural-language requests into dataset discovery, auth guidance, quota checks, map previews, and hybrid cloud/local geospatial workflows.
+| Task | Bundled skill |
+| --- | --- |
+| Find datasets, authorize, check quotas, analyze and map | [easygee](./skills/easygee/SKILL.md) |
+| Apply for Partner Tier, respond to a rejection, check approval or renew | [gee-partner](./skills/gee-partner/SKILL.md) |
+| Trace imagery and export georeferenced vectors | [multimodal-geo-vector](./skills/multimodal-geo-vector/SKILL.md) |
+
+One installation provides all three skills. Describe your goal and the agent selects the relevant workflow. Quota and application checks can run without opening the Map Console.
 
 - Search 5,000+ official and community GEE records by dataset id, name, theme, or bilingual task, with provenance, deprecation, and match evidence in the ranking.
 - Turn an outcome into role-based data bundles—for example flood event, historical baseline, terrain, rainfall, and population/building exposure—and compare or verify candidates before coding.
 - Standardize Earth Engine / geemap authorization without exposing OAuth tokens, verification codes, credential files, or service account keys.
-- Query Earth Engine quota limits and usage as agent-readable summaries.
+- Read live monthly limits in EECU-hours. The Map Console lists monthly compute first and shows all quotas. Missing usage samples stay unknown.
 - Use [gee-partner](./skills/gee-partner/SKILL.md) to draft, revise, or renew Partner Tier applications from research outputs, code, and usage records. It asks for missing facts and requires approval before submission.
 - Generate a persistent EasyGEE Map Console for AOI drawing, layer overlays, configurable basemaps, and visual QA; restore map views, favorites, custom sources, and recent layers per local user and project.
 - Connect XYZ, TMS, ArcGIS, WMS, WMTS, raster PMTiles, and COG sources, including Tianditu vector, imagery, and terrain presets; promote basemaps to normal layers for ordering, visibility, and opacity controls.
@@ -94,7 +100,8 @@ Common options:
 | --- | --- |
 | `--hosts codex,claude,qoder` | Agents to register; default `auto` uses what is detected |
 | `--skills-dir <dir>` | Link the skills into any agent folder that reads `SKILL.md` |
-| `--python <path>` | Use an existing Python environment instead of creating one |
+| `--python <path>` | Install dependencies into an existing Python environment |
+| `--skip-env --python <path>` | Validate and record an existing interpreter without modifying packages |
 | `--with-vector` | Also install the multimodal vectorization dependencies |
 | `--print-mcp-config` | Print an MCP config snippet for other MCP clients |
 | `--uninstall` / `--purge` | Unregister; `--purge` also deletes the Python environment |
@@ -105,6 +112,10 @@ EasyGEE user directory: `%LOCALAPPDATA%\EasyGEE` on Windows, `~/.config/easygee`
 After updating the checkout, rerun the installer to update registration. Codex refreshes through `plugin add`; Claude Code uses `plugin update` and caches by version, so releases must increment both `plugin.json` versions together. Existing registrations stay in place during upgrades; a failed Codex install restores the original marketplace file. A Claude marketplace with the same name and another source produces a conflict message.
 
 MCP tool approvals follow each agent host's settings. Authorize GEE requests, quota use, and local map generation according to the tool being called.
+
+To repair a moved geemap interpreter, run `python scripts/install.py --hosts none --skip-env --python <path>`. An explicit `EASYGEE_PYTHON` takes precedence. For application writing alone, run `python scripts/install.py --hosts codex --skip-env` to skip geospatial dependencies.
+
+For linked skill directories, the Codex installer creates a self-contained copy of Git-tracked files under `.codex/bundles/` in the checkout. The links stay intact. Rerun the installer after editing the source.
 
 ### 2. Quick Use
 
@@ -133,6 +144,12 @@ Export NDVI for the current AOI to Google Drive and check whether the export par
 
 I have a local GeoJSON. Decide whether this should run in GEE or local GIS, then generate a runnable script.
 ```
+
+### 3. Offline lookup and verification
+
+- `easygee_route_request` returns a plan locally without running analysis or opening a browser.
+- Set `catalog_mode=cached` for stored snapshots plus bundled records, or `curated` for just the bundled subset. Try `python skills/easygee/scripts/dataset_catalog_engine.py search DEM --catalog-mode cached`. Snapshots can be stale. Live asset checks require a separate `live` option.
+- Check the project's approval notice for tier and expiry. Compare the approved limit with `monthly_eecu_limit_hours` from `easygee_quota_summary`. This value is null if there is no unambiguous live monthly limit.
 
 ## Security
 

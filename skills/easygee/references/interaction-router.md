@@ -20,6 +20,13 @@ task.
 
 ## Trigger Rules
 
+- Use `easygee_route_request` or the equivalent CLI locally. A specific
+  request to avoid the browser takes priority over generic display terms.
+  A request to see usage, check authorization, look up a dataset, or
+  review a Partner decision stays headless. In these cases follow the
+  returned actions for `quota`, `auth`, `catalog` or `gee-partner`.
+- For geospatial analysis and visualization use the rules below.
+
 - "算/统计/均值/趋势/导出/表格/CSV/批量" usually means `compute_first`
   unless the user also asks to see or inspect a map.
 - "看/显示/打开地图/地图工作台/地图控制台/叠加/图层/画 AOI/批注/这里" means `map_first` and uses the persistent EasyGEE Map Console.
@@ -76,7 +83,7 @@ state from the EasyGEE Map Console.
 
 ## Entry Routing Rules
 
-- Route the interaction intent before choosing tools:
+- For analysis and visualization, route interaction intent before choosing tools.
    - Run `python scripts/route_easygee_interaction.py "<task>" --json` for
      nontrivial analysis or visualization requests, or apply the same rules
      inline for small requests.

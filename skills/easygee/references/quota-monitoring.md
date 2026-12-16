@@ -4,6 +4,15 @@ Use this reference when the user asks to show Earth Engine quota values, sends a
 Cloud Console quota URL, or asks whether a quota/project is ready for larger
 GEE/geemap work.
 
+## Monthly compute
+
+Read `monthly_eecu_limit_hours` in the quota tool response. It is the live
+monthly limit in EECU-hours or null when unavailable or ambiguous. A zero
+limit and a missing limit are different. Never subtract a recent rate sample
+from the monthly allocation. Check the individual approval notice for the
+tier and expiry. Use [gee-partner](../../gee-partner/SKILL.md) for a request,
+review or renewal.
+
 ## Standard Flow
 
 For new one-sentence geemap/GEE authorization, prefer solving quota readiness
@@ -63,17 +72,9 @@ Console renders as `Unlimited`. EasyGEE normalizes this to `Unlimited` before
 computing percentages. Do not treat the raw max-int value as an actual amount
 of available EECU-time.
 
-When Cloud Monitoring returns some Earth Engine usage rows but a specific quota
-metric is absent, treat that metric as **zero recent usage in the selected
-window**, not as an authorization failure. For example, a project that has not
-used BigQuery raster functions may show a live
-`earthengine.googleapis.com/bigquery_slot_usage_time` limit but no
-`bigquery_slot_usage_time` usage row.
-
-Do not apply that zero-usage inference to every missing dimension. Per-user
-read-request usage may be unavailable even when project-level read-request
-usage exists, so display it as a limit-only row unless Monitoring provides a
-matching per-user series.
+Missing series mean usage is unknown. Show only the limit. A missing BigQuery
+slot-time sample may carry the legacy `inferredZeroUsage` flag. Never count it
+as a measurement or as evidence of the project's actual consumption.
 
 To deliberately create a tiny usage sample for the BigQuery raster-function
 slot-time quota, use the explicit probe helper:

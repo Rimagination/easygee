@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 
 import easygee_project
+from show_ee_quotas import MONTHLY_EECU_METRIC
 
 
 DEFAULT_PROJECT = easygee_project.DEFAULT_PROJECT
@@ -86,14 +87,14 @@ QUOTA_LABELS = {
         "BigQuery 槽时",
         "BigQuery raster function slot-time per day",
     ),
-    "EECU-seconds per day": ("每日 EECU", "EECU-seconds per day"),
+    "EECU-seconds per day": ("每日 EECU", "Daily EECU"),
     "Earth Engine compute time (EECU-time) per day": (
         "每日 EECU",
         "Earth Engine compute time (EECU-time) per day",
     ),
     "Noncommercial EECU-seconds per month": (
         "非商业月度 EECU",
-        "Noncommercial EECU-seconds per month",
+        "Monthly EECU (noncommercial)",
     ),
     "ReadsPerMinutePerProject": ("项目读取/分钟", "ReadsPerMinutePerProject"),
     "ReadsPerMinutePerUser": ("用户读取/分钟", "ReadsPerMinutePerUser"),
@@ -168,7 +169,7 @@ def default_output() -> Path:
 
 
 def parse_float(value: str | None) -> float | None:
-    if not value:
+    if value is None:
         return None
     text = str(value).replace(",", "").strip()
     if not text or is_unlimited_quota_value(text) or ";" in text:
@@ -199,7 +200,7 @@ def is_unlimited_quota_value(value: Any) -> bool:
 
 
 def compact_value(value: str | None, unit: str | None = None) -> str:
-    text = str(value or "").strip()
+    text = "" if value is None else str(value).strip()
     suffix = str(unit or "").strip()
     if not text:
         return "N/A"
@@ -680,13 +681,18 @@ def build_catalog(
     source_counts: dict[str, int] = {"curated": len(entries)}
     mode = (catalog_mode or "auto").lower()
     if include_remote and mode != "curated":
-        if mode in {"auto", "official", "all"}:
+        if mode == "cached":
+            warnings.append("Local snapshot only. Catalog records may be stale; verify before production use.")
+        if mode in {"auto", "official", "all", "cached"}:
             try:
-                official_entries, official_source = official_stac_catalog_entries(
-                    refresh=refresh_catalog,
-                    max_age_hours=catalog_cache_hours,
-                    max_seconds=catalog_fetch_seconds,
-                )
+                if mode == "cached":
+                    official_entries, official_source = cached_official_catalog(0) or ([], {})
+                else:
+                    official_entries, official_source = official_stac_catalog_entries(
+                        refresh=refresh_catalog,
+                        max_age_hours=catalog_cache_hours,
+                        max_seconds=catalog_fetch_seconds,
+                    )
                 if official_entries:
                     entries.update({entry["id"]: entry for entry in official_entries})
                     source_counts["official"] = len(official_entries)
@@ -700,12 +706,15 @@ def build_catalog(
                 warnings.extend(str(warning) for warning in official_source.get("warnings") or [])
             except Exception as exc:
                 warnings.append(f"Official STAC catalog fetch failed: {exc}")
-        if mode in {"auto", "all", "community"}:
+        if mode in {"auto", "all", "community", "cached"}:
             try:
-                community_entries, community_source = community_catalog_entries(
-                    refresh=refresh_catalog,
-                    max_age_hours=catalog_cache_hours,
-                )
+                if mode == "cached":
+                    community_entries, community_source = cached_community_catalog(0) or ([], {})
+                else:
+                    community_entries, community_source = community_catalog_entries(
+                        refresh=refresh_catalog,
+                        max_age_hours=catalog_cache_hours,
+                    )
                 if community_entries:
                     for entry in community_entries:
                         if entry["id"] in entries:
@@ -722,6 +731,7 @@ def build_catalog(
                         source = f"{source} + GEE Community Catalog"
                 if community_source.get("cached"):
                     source_extra["communityCachePath"] = community_source.get("cachePath")
+                    source_extra["communityFetchedAt"] = community_source.get("fetchedAt")
             except Exception as exc:
                 warnings.append(f"Community catalog fetch failed: {exc}")
         if mode in {"auto", "giswqs"} and source == "curated fallback":
@@ -738,7 +748,7 @@ def build_catalog(
             warnings.append("Catalog mode giswqs was requested but did not return entries.")
     elif include_remote:
         source = "curated fallback"
-    if include_remote and mode not in {"auto", "official", "giswqs", "curated", "community", "all"}:
+    if include_remote and mode not in {"auto", "official", "giswqs", "curated", "community", "all", "cached"}:
         try:
             remote_entries = remote_catalog_entries()
             if remote_entries:
@@ -776,6 +786,7 @@ def build_catalog(
         "count": len(catalog),
         "warnings": warnings,
         "counts": source_counts,
+        "localOnly": mode in {"cached", "curated"},
         **source_extra,
     }
 
@@ -1896,7 +1907,9 @@ def quota_limit_unit(quota: dict[str, Any]) -> str:
 def infer_noncommercial_tier(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
     for row in rows:
         quota_name = str(row.get("quota") or row.get("name") or "").lower()
-        if not ("noncommercial" in quota_name and "eecu" in quota_name and "month" in quota_name):
+        if row.get("metric") != MONTHLY_EECU_METRIC and not all(
+            term in quota_name for term in ("noncommercial", "eecu", "month")
+        ):
             continue
         limit = parse_float(row.get("value"))
         if limit is None:
@@ -1983,6 +1996,10 @@ def usage_matches_quota(quota: dict[str, Any], usage_rows: list[dict[str, Any]])
             ):
                 matches.append(usage)
         return matches
+    if metric == MONTHLY_EECU_METRIC:
+        # Rate deltas and daily samples do not measure the monthly allocation.
+        return [usage for usage in usage_rows
+                if usage.get("quota_metric") == metric and usage.get("metric_type") == "usage"]
     for usage in usage_rows:
         haystack = f"{usage.get('quota_metric', '')} {usage.get('limit_name', '')}".lower()
         if metric and metric != "earthengine.googleapis.com" and (metric in haystack or metric_tail in haystack):
@@ -2002,6 +2019,8 @@ def usage_for_quota(quota: dict[str, Any], usage_rows: list[dict[str, Any]]) -> 
         return None
     if len(matches) == 1:
         return matches[0]
+    if quota.get("metric") == MONTHLY_EECU_METRIC:
+        return None  # Do not add together potentially overlapping samples.
     values = [parse_float(str(usage.get("value") or "")) for usage in matches]
     numeric_values = [value for value in values if value is not None]
     if not numeric_values:
@@ -2040,19 +2059,20 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
     usage_source = report_json.get("usage_source")
     usage_rows = report_json.get("usage_rows") or []
     source_is_default = "default" in str(source).lower()
-    tier = infer_noncommercial_tier(source_rows)
-    if tier is None and not source_is_default:
-        tier = infer_commercial_tier(source_rows)
+    tier = None
+    if not source_is_default:
+        tier = infer_noncommercial_tier(source_rows) or infer_commercial_tier(source_rows)
     rows: list[dict[str, Any]] = []
     preferred_terms = ("eecu", "batch", "asset", "request", "slot")
     ordered_rows = sorted(
         source_rows,
         key=lambda row: (
+            row.get("metric") != MONTHLY_EECU_METRIC,
             0 if any(term in str(row.get("quota", "")).lower() for term in preferred_terms) else 1,
             str(row.get("quota", "")).lower(),
         ),
     )
-    for row in ordered_rows[:8]:
+    for row in ordered_rows:
         row_name = row.get("quota") or row.get("name") or "quota"
         name_zh, name_en = quota_label_pair(str(row_name))
         usage = usage_for_quota(row, usage_rows)
@@ -2109,7 +2129,9 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
         )
     status = "default-only"
     indicator = "warn"
-    if report_json.get("live_source") and usage_source and any(item.get("percent") is not None for item in rows):
+    if report_json.get("live_source") and usage_source and any(
+        item["percent"] is not None and not item["inferredZeroUsage"] for item in rows
+    ):
         status = "live-with-usage"
         indicator = "warn" if any(item.get("status") == "warn" for item in rows) else "ok"
     elif report_json.get("live_source"):
@@ -2126,6 +2148,7 @@ def quota_state_from_report(report: Any) -> dict[str, Any]:
         "indicator": indicator,
         "warnings": report_warnings_for_console(report_json),
         "tier": tier,
+        "monthlyEecuLimitHours": report_json.get("monthly_eecu_limit_hours"),
         "rows": rows,
     }
 
@@ -2672,9 +2695,9 @@ def main() -> int:
     parser.add_argument("--quota-minutes", type=int, default=60, help="Lookback window for quota usage metrics")
     parser.add_argument(
         "--catalog-mode",
-        choices=("auto", "official", "community", "all", "giswqs", "curated"),
+        choices=("auto", "official", "community", "all", "giswqs", "cached", "curated"),
         default="auto",
-        help="Dataset catalog source: auto merges official STAC and community CSV; also supports official, community, all, giswqs, or curated",
+        help="Dataset catalog source: auto merges official STAC and community CSV; cached uses local snapshots, curated uses built-in records",
     )
     parser.add_argument("--refresh-catalog", action="store_true", help="Refresh the cached official STAC catalog")
     parser.add_argument("--catalog-cache-hours", type=int, default=CATALOG_CACHE_MAX_AGE_HOURS, help="Official STAC cache age")

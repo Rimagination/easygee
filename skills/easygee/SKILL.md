@@ -47,9 +47,10 @@ usage lookup alone, use the quota monitoring route below.
 
 ## First Steps
 
-1. Route interaction intent (`compute_first` / `map_first` / `mixed`) with
+1. For ambiguous requests use the local `easygee_route_request` MCP tool or
    `scripts/route_easygee_interaction.py "<task>" --json` →
-   `references/interaction-router.md`. "打开地图", "地图工作台", "地图控制台"
+   `references/interaction-router.md`. Keep account and application checks
+   headless unless a map is requested. "打开地图", "地图工作台", "地图控制台"
    and "Map Console" all mean the persistent EasyGEE Map Console.
 2. When data/method choices, local files, CRS, ML, STAC/COG or GEE-vs-local
    are in play, route the backend with

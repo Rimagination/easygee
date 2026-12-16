@@ -1142,7 +1142,7 @@
     .tag { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; background: #fff; white-space: nowrap; }
     .quota-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
     .quota-project, .quota-tier { margin-top: 3px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .quota-tier { color: #395247; }
+    .quota-tier { color: #395247; white-space: normal; }
     .quota-link-mini { color: var(--accent); text-decoration: none; font-size: 11px; font-weight: 720; white-space: nowrap; }
     .quota-link-mini:hover { text-decoration: underline; }
     .quota-stat-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -1172,9 +1172,9 @@
       box-shadow: 0 1px 0 rgba(16, 24, 40, 0.03);
     }
     .quota-row.warn { border-color: rgba(160, 90, 0, 0.28); background: #fffaf0; }
-    .quota-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; }
+    .quota-row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; min-width: 0; }
     .quota-name { min-width: 0; font-size: 12px; font-weight: 740; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1f2d27; }
-    .quota-usage { flex: 0 0 auto; max-width: 48%; font-size: 12px; font-weight: 760; line-height: 1.15; color: #111827; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .quota-usage { max-width: 100%; font-size: 12px; font-weight: 760; font-variant-numeric: tabular-nums; line-height: 1.3; color: #111827; overflow-wrap: anywhere; }
     .quota-meter { margin: 9px 0 6px; height: 6px; border-radius: 999px; background: #eef3f0; overflow: hidden; }
     .quota-meter span { display: block; height: 100%; width: 0; border-radius: inherit; background: #111; }
     .quota-row.warn .quota-meter span { background: var(--warn); }

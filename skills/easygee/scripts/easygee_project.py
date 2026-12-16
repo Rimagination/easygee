@@ -67,7 +67,7 @@ def load_settings(path: Path | None = None) -> dict[str, Any]:
     if not target.exists():
         return {"version": 1}
     try:
-        payload = json.loads(target.read_text(encoding="utf-8"))
+        payload = json.loads(target.read_text(encoding="utf-8-sig"))
     except Exception:
         return {"version": 1}
     return payload if isinstance(payload, dict) else {"version": 1}
