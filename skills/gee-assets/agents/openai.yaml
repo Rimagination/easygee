@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyGEE Assets"
+  short_description: "Browse and organize Earth Engine assets, storage and access"
+  default_prompt: "使用 $gee-assets 检查 GEE 项目的资产和可用存储空间。"

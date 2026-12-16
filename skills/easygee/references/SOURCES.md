@@ -5,7 +5,12 @@ skill. It exists for open-source transparency and future maintenance. It is not
 a substitute for reading upstream documentation before relying on a specific
 API, quota, or installation command.
 
-Reviewed date: 2026-08-01.
+## Download planning
+
+- 一秋. (2026-09-15). [geeZip: GEE遥感大数据下载新解法，不再担心分块和内存爆炸了（邪修版）](https://mp.weixin.qq.com/s?__biz=MzU3MTU5NDI2OQ%3D%3D&mid=2247483751&idx=1&sn=101197ab78ab14ad79d6ea62a28b11c9). 八月一秋. See also [Xu, Haifeng. GeeZip, revision 8b55dd0](https://github.com/xulogin/GeeZip/tree/8b55dd0f9a22d2396de0184fc278430a61ad6940). The design influence is to identify avoidable transfers before requesting pixels. EasyGEE implements its own delivery planner and native-grid reader. GeeZip compression benchmarks do not measure EasyGEE.
+- Google Earth Engine [asset metadata](https://developers.google.com/earth-engine/reference/rest/v1/projects.assets), [computePixels](https://developers.google.com/earth-engine/reference/rest/v1/projects.image/computePixels), [mask semantics](https://developers.google.com/earth-engine/apidocs/ee-image-mask) and [export grids](https://developers.google.com/earth-engine/guides/exporting_images) inform the implementation. Checked 2026-12-16.
+
+The following sources were reviewed on 2026-08-01.
 
 ## GeoAI Method Sources
 

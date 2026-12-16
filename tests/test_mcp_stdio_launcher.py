@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import os
 import shutil
 import subprocess
@@ -158,3 +159,29 @@ def test_mcp_offline_tools_work_with_stale_interpreter(tmp_path: Path) -> None:
     assert quota["monthly_eecu_limit_hours"] is None
     assert len(catalog["candidates"]) == 1
     assert catalog["catalog_source"]["source"] == "curated fallback"
+
+
+def test_mcp_project_tools_share_a_preview_boundary(tmp_path: Path) -> None:
+    tools = [
+        ("easygee_assets", {"action": "mkdir", "params": {"target": "projects/demo-project/assets/sample"}}),
+        ("easygee_tasks", {"action": "cancel", "params": {"name": "projects/demo-project/operations/demo"}}),
+        ("easygee_download", {"action": "submit", "params": {"images": ["DEMO/ONE"], "scale": 10, "bbox": [1, 2, 3, 4]}}),
+        ("easygee_doctor", {"action": "explain", "params": {"text": "403 token=secret"}}),
+        ("easygee_catalog", {"action": "inspect", "params": {"target": "COPERNICUS/S2_SR"}}),
+        ("easygee_download", {"action": "advise", "params": {"goal": "samples", "priority": "quota"}}),
+        ("easygee_download", {"action": "points", "params": {"image":"DEMO/ONE", "points":[[10,20]], "bands":["b"]}}),
+    ]
+    calls = [{"jsonrpc": "2.0", "id": i, "method": "tools/call", "params":
+              {"name": name, "arguments": {"project": "demo-project", **args}}}
+             for i, (name, args) in enumerate(tools, 1)]
+    response = run_launcher(lines(INITIALIZE, *calls), tmp_path, env={
+        "EASYGEE_PYTHON": sys.executable, "EASYGEE_CACHE_DIR": str(tmp_path / "cache")})
+    parsed = parse_line_messages(response.stdout)[1:]
+    assert len(parsed) == len(calls)
+    assert "secret" not in str(parsed)
+    rows = [json.loads(item["result"]["content"][0]["text"]) for item in parsed]
+    assert all(row["preview"] for row in rows[:3])
+    assert rows[3]["diagnosis"]["code"] == "access"
+    assert rows[4]["migration"]["candidate"] == "COPERNICUS/S2_SR_HARMONIZED"
+    assert rows[5]["offline"] and rows[5]["route"] == "table"
+    assert rows[6]["preview"] and rows[6]["unique_points"] == 1

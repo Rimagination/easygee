@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyGEE Quota"
+  short_description: "Inspect Earth Engine quotas and partial batch EECU history"
+  default_prompt: "使用 $gee-quota 检查 GEE 月额度、近期批处理用量和预警。"

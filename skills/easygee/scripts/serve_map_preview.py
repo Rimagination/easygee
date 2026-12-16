@@ -2,8 +2,8 @@
 """Serve an EasyGEE map preview page with Python's standard library.
 
 Use this for lightweight, persistent browser previews of geemap-exported HTML
-or other local map artifacts. The script does not authenticate to Earth Engine,
-open OAuth, or read credential files.
+or other local map artifacts. Explicit cloud requests use the configured EE runtime.
+The preview service never starts OAuth.
 """
 
 from __future__ import annotations
@@ -18,6 +18,8 @@ import json
 import os
 import re
 import socket
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -1356,6 +1358,28 @@ def enqueue_session_action(action: dict[str, object]) -> dict[str, object]:
         return {"ok": True, "action": queued, "pending": len(SESSION_ACTIONS)}
 
 
+def project_read(root, payload):
+    """Pin browser requests to the generated page. EE state is global, so isolate calls."""
+    import easygee_project
+    from gee_common import project_id, require
+    from gee_ops import BROWSER
+    family = payload.get("family")
+    require(isinstance(family, str) and payload.get("action") in BROWSER.get(family, ()),
+            "Only listed read operations are available in Map Console.")
+    require(set(payload) <= {"family", "action", "params", "project"}, "Unknown browser argument.")
+    project = project_id(payload.get("project"))
+    with (root / "index.html").open(encoding="utf8") as page:
+        state = next((line.strip()[len("const STATE = "):].rstrip(";") for line in page
+                      if line.strip().startswith("const STATE = ")), "{}")
+    require(json.loads(state).get("project") == project, "The workbench project changed. Refresh this page.")
+    args = {key: value for key, value in payload.items() if key != "family"}
+    cmd = [easygee_project.configured_python() or sys.executable, str(Path(__file__).with_name("gee_ops.py")),
+           family, "--browser"]
+    process = subprocess.run(cmd, input=json.dumps(args), text=True, encoding="utf8",
+                             capture_output=True, timeout=100, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    return json.loads(process.stdout)
+
+
 class EasyGeeHandler(QuietHandler):
     def send_json(self, payload: dict[str, object], status: int = 200) -> None:
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -1550,6 +1574,19 @@ class EasyGeeHandler(QuietHandler):
 
     def do_POST(self) -> None:
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/project/read":
+            if not self.trusted_local_credential_request() or not self.headers.get("Origin"):
+                self.send_json({"ok": False, "error": "Local same-origin request required"}, status=403)
+                return
+            if not self.require_json_content_type():
+                return
+            try:
+                result = project_read(Path(self.directory), self.read_json())
+                self.send_json(result, status=200 if result.get("ok") else 400)
+            except Exception as exc:
+                from gee_common import diagnose
+                self.send_json({"ok": False, "error": diagnose(exc)}, status=400)
+            return
         if parsed.path == "/api/session/credentials/tianditu":
             if not self.trusted_local_credential_request():
                 self.send_json({"ok": False, "error": "Local same-origin request required"}, status=403)

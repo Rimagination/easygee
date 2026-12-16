@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyGEE Tasks"
+  short_description: "Inspect the live Earth Engine queue and recover failed exports"
+  default_prompt: "使用 $gee-tasks 查看 GEE 云端任务，解释失败项和可恢复范围。"

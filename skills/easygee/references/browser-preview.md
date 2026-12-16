@@ -28,18 +28,11 @@ python scripts/create_map_console.py --project YOUR_EE_PROJECT --output map-cons
 python your_map_script.py
 ```
 
-Use `create_map_console.py` when the user wants a stable browser interface with
-layer list, catalog search, inspector, task/log panels, and project-state
-export. The generated shell is viewer-first: the map occupies the full browser
-surface, and status/control regions stay compressed as floating drawers until
-the user opens them. Its interaction style is inspired by professional
-ArcGIS/Calcite-style web GIS apps such as Insight Maps: a compact icon tool
-rail, an icon-only 30 px status badge instead of a title bar, semantic
-layer-type marks, a quota status icon backed by total/used/remaining quota rows
-when Cloud Quotas and Monitoring are available, a simple line scale, a
-Chinese/English language toggle, and short-lived mode chips instead of large
-always-on status panels. Use direct geemap HTML when the user only needs a
-specific map artifact from notebook code.
+Use `create_map_console.py` for a persistent browser workspace. The map fills
+the viewport. Keep the independent floating tool buttons, current-layer badge,
+scale, attribution and short feedback messages clear of the working area.
+Group related controls inside the drawers. Show drawing actions only during
+capture. Use direct geemap HTML for a one-off notebook map.
 
 2. Build or export the map artifact:
 
@@ -73,14 +66,22 @@ Standard regions:
   details belong in a hover/focus tooltip, not in always-visible map space.
   The active-layer badge should also expose the current basemap source, with
   full attribution available in its hover/focus title.
-- Tool rail: icon buttons for layers, inspector, measure, basemap, quota
-  status, task/state, home, zoom controls, and language switching.
-- Left drawer: catalog search and layer stack with opacity controls.
-- Map workspace: Leaflet map with Earth Engine tile overlays and a minimal
-  custom line scale.
-- Right drawer: click inspector, active layer metadata, legend.
-- Bottom drawer: task board, session log, project state, and state export.
-  The project section includes quota rows with total, used, and remaining
+- Independent floating buttons open one drawer or map tool at a time. Esc
+  closes the innermost view first. Switching to Inspector exits measurement
+  and pauses polygon drawing. Select the AOI tool to resume in the same page.
+- Left drawers provide catalog search, local uploads, layers and basemaps.
+  A dataset name opens details. The plus button requests one preview.
+  The layers icon opens existing results without enabling every recipe.
+  Built-in CARTO styles prompt for a [basemap key](https://carto.com/basemaps/apikey/).
+  Enter it in the page, never in chat. It lasts until reload.
+- On the map, select Rectangle or Polygon in the AOI controls. The polygon
+  can be completed with Finish, Enter or a double-click. Undo removes one
+  point. Cancel leaves the previous AOI intact. Measurement lines save after
+  two distinct points. Undo removes an unfinished point before a saved line.
+- Inspector shows coordinates, layer information, legend, tasks and project
+  JSON controls. It moves below the map on narrow screens. Project state can
+  include research locations and local paths. Keep it private by default.
+- The quota drawer lists total, used and remaining
   values. If live usage is unavailable, it must say so directly and use the
   official default/fixed quota reference only as a fallback.
   Do not use `--no-live-quota` for ordinary user-facing workbench pages; it is

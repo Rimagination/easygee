@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyGEE Doctor"
+  short_description: "Diagnose Earth Engine access, code, APIs and project selection"
+  default_prompt: "使用 $gee-doctor 排查 GEE 项目授权和脚本报错。"

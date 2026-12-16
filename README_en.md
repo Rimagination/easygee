@@ -8,7 +8,7 @@
 
   [中文](./README.md) · **English**
 
-  A Google Earth Engine / geemap workbench plugin for AI agents.
+  Manage Google Earth Engine projects from dataset discovery to verified downloads.
 
   [Capabilities](#capabilities) · [Layout](#layout) · [Usage](#usage) · [Security](#security) · [Acknowledgements](#acknowledgements)
 </div>
@@ -17,11 +17,47 @@
 
 | Task | Bundled skill |
 | --- | --- |
-| Find datasets, authorize, check quotas, analyze and map | [easygee](./skills/easygee/SKILL.md) |
+| Coordinate a project across several Earth Engine operations | [easygee](./skills/easygee/SKILL.md) |
+| Search catalogs, verify bands and check migrations | [gee-catalog](./skills/gee-catalog/SKILL.md) |
+| Browse, pin, ingest, organize and share assets | [gee-assets](./skills/gee-assets/SKILL.md) |
+| Inspect live operations, diagnose failures and request cancellation | [gee-tasks](./skills/gee-tasks/SKILL.md) |
+| Budget a request, fetch native pixels or batch exports to Drive | [gee-download](./skills/gee-download/SKILL.md) |
+| Draw an AOI, compare layers, browse dates and sample pixels | [gee-map](./skills/gee-map/SKILL.md) |
+| Check identities, permissions and code, convert simple EE snippets | [gee-doctor](./skills/gee-doctor/SKILL.md) |
+| Check quota and partial batch history | [gee-quota](./skills/gee-quota/SKILL.md) |
 | Apply for Partner Tier, respond to a rejection, check approval or renew | [gee-partner](./skills/gee-partner/SKILL.md) |
 | Trace imagery and export georeferenced vectors | [multimodal-geo-vector](./skills/multimodal-geo-vector/SKILL.md) |
 
-One installation provides all three skills. Describe your goal and the agent selects the relevant workflow. Quota and application checks can run without opening the Map Console.
+Describe the Earth Engine operation and EasyGEE selects the relevant skill. Check quotas, approvals and the cloud queue without opening a map. Use your preferred tools for general analysis and research writing.
+
+### Everyday workflows
+
+- **Projects and assets** Check the active project and identity. Use the Layers drawer to browse folders, image collections and known shared paths. Preview asset changes before applying them.
+- **Tasks and delivery** Reuse matching results first. Download small areas on the native grid or batch larger exports to Drive, resume transfers and verify size and MD5.
+- **Maps and usage** Swipe the top two visible rasters, browse dates and explicitly sample a point. A subtotal from recent visible batch jobs cannot establish remaining project quota.
+
+### Choose what to download
+
+> I need band values for 400 sites and have little project quota left. What should I export?
+
+EasyGEE checks for reusable results first. For this request, it suggests a table with the required fields and a separate check of project usage. For a coverage check, start with a map. Request a raster when you need the actual pixels.
+
+| Priority | How EasyGEE handles it |
+| --- | --- |
+| Limited bandwidth | `advise` estimates raw volume offline. Selecting two of six equal-width bands on one grid gives one third as many samples. Actual transfer also depends on masks and encoding. |
+| Limited EECU | Keep transfer and computation separate. Only extrapolate EECU-hours from a comparable measured task. Leave missing usage unknown. |
+| Native pixels over a small area | `direct` reads metadata first. After approval it requests selected bands, checks samples and per-band validity masks block by block, and returns a GeoTIFF per band. |
+| Multiple years or large regions | Check one representative result before scaling up. Reuse completed exports and resume interrupted transfers. |
+
+`points` returns a CSV for up to 1,000 locations, preserving duplicates, blanks and actual zeros. Direct downloads and local mosaics need `rasterio`. Direct downloads snap bounding rectangles outwards to native grid edges.
+
+**Bandwidth and latency can favor different choices.** For a 512 × 512 pixel window of [JRC Global Surface Water](https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater) near Kunming, two bands via ZIP used 68,112 response bytes including the address response, 91.3% less than the same bands via array. In a separate seven-band check, all valid values and validity masks matched. ZIP took 7.61 seconds and array took 5.42 seconds. This single observation cannot establish general compression or EECU savings. [Measurements and data credit](./skills/easygee/references/download-benchmark.md) · [Pekel et al., 2016](https://doi.org/10.1038/nature20584)
+
+[Tool arguments, scope and handoff](./skills/easygee/references/operations.md)
+
+<details>
+<summary>Additional capabilities and reference material</summary>
+
 
 - Search 5,000+ official and community GEE records by dataset id, name, theme, or bilingual task, with provenance, deprecation, and match evidence in the ranking.
 - Turn an outcome into role-based data bundles—for example flood event, historical baseline, terrain, rainfall, and population/building exposure—and compare or verify candidates before coding.
@@ -35,6 +71,8 @@ One installation provides all three skills. Describe your goal and the agent sel
 - Bundle the GeoAI Encyclopedia as EasyGEE's task-method layer for image recognition, object detection, semantic/instance segmentation, change detection, pixel regression, SAM, satellite embeddings, vision-language models, and QGIS GeoAI. The router loads only the relevant chapter and keeps GEE/export orchestration separate from local model execution.
 - Bundle GEE Growth Diary as a distilled method skill from 153 GEEer成长日记 articles covering dataset choice, indices, time series, classification, water extraction, charts, and exports.
 - Bundle remote-sensing method cards and visual teaching cases for Landsat cloud masking, Sentinel-2 cloud masking, HLS cross-sensor harmonization, temporal compositing, Sentinel-1 SAR, and Landsat/Sentinel-2 comparison.
+
+</details>
 
 ## Layout
 
@@ -54,6 +92,8 @@ easygee/
 │   │   ├── references/  # method references read on demand
 │   │   ├── assets/      # Map Console front-end templates
 │   │   └── scripts/     # catalog search, task routing, cases, and offline evaluation
+│   ├── gee-assets/ · gee-catalog/ · gee-doctor/ · gee-download/
+│   ├── gee-map/ · gee-quota/ · gee-tasks/
 │   ├── gee-partner/     # Partner Tier applications, revisions, and renewals
 │   └── multimodal-geo-vector/ # imagery annotations to CRS-aware vectors
 ├── extras/
@@ -159,7 +199,9 @@ GeoMaster is bundled as a skill snapshot rather than a nested git checkout. This
 
 ## Acknowledgements
 
-EasyGEE distills patterns from many open geospatial resources and projects. Special thanks to:
+**Inspiration for download planning** — [Yi Qiu's article on GeeZip](https://mp.weixin.qq.com/s?__biz=MzU3MTU5NDI2OQ%3D%3D&mid=2247483751&idx=1&sn=101197ab78ab14ad79d6ea62a28b11c9) (一秋, 八月一秋, 15 September 2026) and the [GeeZip project](https://github.com/xulogin/GeeZip/tree/8b55dd0f9a22d2396de0184fc278430a61ad6940) inspired us to identify avoidable transfers before downloading. EasyGEE applies that idea when selecting an output, choosing bands and estimating resource needs. We implemented native-grid downloads independently, without incorporating GeeZip code, models or weights.
+
+Other sources and implementation references follow.
 
 - [Google Earth Engine documentation](https://developers.google.com/earth-engine) for authentication, initialization, quotas, exports, the client/server model, and remote-sensing workflow guidance.
 - [Earth Engine Data Catalog](https://developers.google.com/earth-engine/datasets/) and the [Earth Engine STAC Catalog](https://storage.googleapis.com/earthengine-stac/catalog/catalog.json) as the main sources for dataset discovery and dataset detail cards.

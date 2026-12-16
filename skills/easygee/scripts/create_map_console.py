@@ -501,6 +501,10 @@ def official_stac_catalog_entries(
         "cached": False,
         "warnings": warnings,
     }
+    previous = cached_official_catalog(0) if warnings else None
+    if previous and len(previous[0]) > len(catalog):
+        warnings.append("Partial refresh. Preserved the larger local official snapshot.")
+        return previous[0], {**previous[1], "warnings": warnings}
     if catalog:
         write_official_catalog_cache(catalog, source)
     return catalog, source
@@ -1548,7 +1552,7 @@ def known_catalog_image(
     return None
 
 
-def build_catalog_layer(payload: dict[str, Any]) -> dict[str, Any]:
+def build_catalog_layer(payload: dict[str, Any], *, pixel: bool = False) -> dict[str, Any]:
     import ee
 
     resolved_project = easygee_project.resolve_project(payload.get("project"), remember_discovered=True)
@@ -1665,6 +1669,19 @@ def build_catalog_layer(payload: dict[str, Any]) -> dict[str, Any]:
                 except Exception as vector_exc:
                     attempts.append(f"FeatureCollection failed: {vector_exc}")
                     raise ValueError("; ".join(attempts)) from vector_exc
+
+    if pixel:
+        from gee_common import numeric, require
+        point = payload.get("point")
+        scale = payload.get("scale", 30)
+        require(isinstance(point, list) and len(point) == 2 and all(numeric(n) for n in point)
+                and -180 <= point[0] <= 180 and -90 <= point[1] <= 90, "Use [longitude, latitude].")
+        require(numeric(scale) and 1 <= scale <= 100000, "Use a scale between 1 and 100000 metres.")
+        require(layer_type != "ee-vector", "Select a raster layer.")
+        values = image.reduceRegion(reducer=ee.Reducer.first(), geometry=ee.Geometry.Point(point),
+                                    scale=scale, maxPixels=16).getInfo()
+        return {"ok": True, "values": values, "scale": scale, "method": method, "warnings": warnings,
+                "scope": "Layer recipe before visualization, sampled at the requested scale."}
 
     requested_name = str(payload.get("name") or "").strip()
     if requested_name:

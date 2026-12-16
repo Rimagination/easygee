@@ -8,7 +8,7 @@
 
   **中文** · [English](./README_en.md)
 
-  面向 AI Agent 的 Google Earth Engine / geemap 工作台插件。
+  从查找数据到核验下载，在一个插件里管理 Google Earth Engine 项目。
 
   [能力](#能力) · [结构](#结构) · [使用](#使用) · [安全](#安全) · [致谢](#致谢)
 </div>
@@ -17,11 +17,47 @@
 
 | 你要完成的工作 | 插件内的技能 |
 | --- | --- |
-| 检索数据、授权、查配额、计算与制图 | [easygee](./skills/easygee/SKILL.md) |
+| 选择项目，衔接多个 GEE 操作 | [easygee](./skills/easygee/SKILL.md) |
+| 检索数据集，核对波段、版本和迁移路径 | [gee-catalog](./skills/gee-catalog/SKILL.md) |
+| 浏览、收藏、入库、批量整理和共享资产 | [gee-assets](./skills/gee-assets/SKILL.md) |
+| 查看云端队列，排查失败和取消任务 | [gee-tasks](./skills/gee-tasks/SKILL.md) |
+| 估算下载量与配额需求，按原始网格直下或分批导出 | [gee-download](./skills/gee-download/SKILL.md) |
+| 绘制区域，卷帘对比，按时间查看图层，查询像元 | [gee-map](./skills/gee-map/SKILL.md) |
+| 排查账号、权限和脚本错误，转换常用 EE 代码 | [gee-doctor](./skills/gee-doctor/SKILL.md) |
+| 查看配额和近期可见的批处理用量 | [gee-quota](./skills/gee-quota/SKILL.md) |
 | 起草 Partner 申请、修改拒稿、核对批复或续期 | [gee-partner](./skills/gee-partner/SKILL.md) |
 | 从影像提取边界，导出带坐标系的矢量文件 | [multimodal-geo-vector](./skills/multimodal-geo-vector/SKILL.md) |
 
-安装一次即可使用这三个技能。直接说出研究目标，Agent 会根据任务选择技能。查询配额或检查申请进度时无需打开地图。
+描述要完成的 GEE 操作，插件会选择对应技能。查配额、核对批复、检查云端队列都可以直接在对话里完成。通用分析和研究写作交给你惯用的工具。
+
+### 常用操作
+
+- **项目与资产** 先确认当前项目和账号。打开图层面板，可以浏览项目文件夹、影像集合及已知共享路径。复制、移动、入库和指定成员共享均可先预览。
+- **任务与下载** 先看已有成果能否复用。小范围影像可按原始网格直下，较大的任务可以分批导出到 Drive，支持断点续传、文件大小和 MD5 校验。
+- **地图与用量** 比较最上方两个可见栅格，按开始日期浏览图层，点击查看器中的查询按钮读取像元。月度批处理小计仅覆盖近期可见、带有计量信息的任务，无法据此确定项目余额。
+
+### 下载之前，先看需要拿到什么
+
+> 我只要 400 个样点的波段值，项目额度也快用完了。帮我看看怎么取最合适。
+
+EasyGEE 会先检查已有结果，建议只导出这些点需要的字段，并提醒你核对项目用量。只看覆盖范围可以先看地图。确实需要栅格时，再选择下载方式。
+
+| 你关心的事 | EasyGEE 的处理方式 |
+| --- | --- |
+| 流量有限 | `advise` 可以离线估算原始数据量。假设每个波段的数据类型和网格相同，6 个波段中只取 2 个，样本数就降到三分之一。实际传输量还取决于掩膜和编码。 |
+| EECU 额度有限 | 分开显示传输量和计算量。只有提供可比任务的实测消耗，才估算剩余同类任务所需的 EECU 小时。缺少依据时保留为未知。 |
+| 小范围要保留像元值 | `direct` 先读取影像元数据，核对原始网格和分块数量。确认后只取指定波段，逐块核验数值和各自的有效像元掩膜，每个波段输出一个 GeoTIFF。 |
+| 多年份或大区域 | 先核对一个代表性结果，再决定后续批次。已经成功的导出可以复用，中断后只续传未完成部分。 |
+
+`points` 可以直接提取最多 1,000 个点的 CSV，保留重复行，空值和零值分开。直下和本地拼接需要 `rasterio`。直下按原网格向外对齐矩形边界。
+
+**省流量和少等待有时要分开选。** 在昆明附近一个 512 × 512 像元的 [JRC 全球地表水](https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater)窗口，两个相同波段的 ZIP 下载连同获取临时地址的响应共 68,112 字节，比数组响应少 91.3%。另一次完整 7 波段对照中，两条路径的有效值和掩膜全部一致，ZIP 耗时 7.61 秒，数组耗时 5.42 秒。单次结果无法推算其他数据的压缩率或配额节省。[实测方法与数据来源](./skills/easygee/references/download-benchmark.md) · [Pekel 等，2016](https://doi.org/10.1038/nature20584)
+
+[查看工具参数、操作范围和交接方式](./skills/easygee/references/operations.md)
+
+<details>
+<summary>其他现有能力与参考资料</summary>
+
 
 - 在 5,000 多个 GEE 官方与社区目录记录中，按数据集 ID、名称、主题或中英文任务检索；排序会考虑来源、弃用状态和匹配证据。
 - 把完整任务拆成数据角色组合，例如洪水风险的灾情、长期基线、地形、降雨和人口/建筑暴露，并支持候选比较与最终资产核验。
@@ -35,6 +71,8 @@
 - 内置 GeoAI Encyclopedia 作为遥感 AI 方法层，覆盖图像识别、目标检测、语义/实例分割、变化检测、像素回归、SAM、卫星嵌入、视觉语言模型和 QGIS GeoAI；按任务只加载相关章节，并明确 GEE 到本地模型的交接契约。
 - 内置 GEE Growth Diary skill，将 GEEer成长日记 153 篇 GEE 文章蒸馏为数据集选择、指数、时序、分类、水体、图表和导出方法库。
 - 内置遥感方法卡与可视化案例，覆盖 Landsat 去云、Sentinel-2 去云、HLS 跨传感器一致化、时间合成、Sentinel-1 SAR 以及 Landsat/Sentinel-2 对比。
+
+</details>
 
 ## 结构
 
@@ -54,6 +92,8 @@ easygee/
 │   │   ├── references/  # 按需读取的方法资料
 │   │   ├── assets/      # 地图工作台前端模板
 │   │   └── scripts/     # 数据检索、任务路由、案例和离线评测
+│   ├── gee-assets/ · gee-catalog/ · gee-doctor/ · gee-download/
+│   ├── gee-map/ · gee-quota/ · gee-tasks/
 │   ├── gee-partner/     # 非商业 Partner Tier 申请、重申与续期
 │   └── multimodal-geo-vector/ # 影像标注转 CRS 矢量
 ├── extras/
@@ -159,7 +199,9 @@ GeoMaster 以 skill snapshot 形式内置在插件中，而不是嵌套 git 仓�
 
 ## 致谢
 
-EasyGEE 参考并蒸馏了许多开放资料和项目经验。特别感谢：
+**下载策略的思路来源**　一秋（2026 年 9 月 15 日）在「八月一秋」发表的[《geeZip: GEE遥感大数据下载新解法，不再担心分块和内存爆炸了（邪修版）》](https://mp.weixin.qq.com/s?__biz=MzU3MTU5NDI2OQ%3D%3D&mid=2247483751&idx=1&sn=101197ab78ab14ad79d6ea62a28b11c9)及其 [GeeZip 项目](https://github.com/xulogin/GeeZip/tree/8b55dd0f9a22d2396de0184fc278430a61ad6940)启发了我们在下载前先识别可以省去的传输。EasyGEE 将这一思路用于选择交付形式、筛选波段和估算用量。原始网格直下由 EasyGEE 独立实现，未复用 GeeZip 的代码、模型或权重。
+
+其他实现和资料来源如下。
 
 - [Google Earth Engine 官方文档](https://developers.google.com/earth-engine)：认证、初始化、配额、导出、客户端/服务端模型和遥感工作流的主要依据。
 - [Earth Engine Data Catalog](https://developers.google.com/earth-engine/datasets/) 与 [Earth Engine STAC Catalog](https://storage.googleapis.com/earthengine-stac/catalog/catalog.json)：EasyGEE 数据目录、数据集介绍和图层搜索的核心来源。

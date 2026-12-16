@@ -1,4 +1,4 @@
 interface:
   display_name: "EasyGEE"
-  short_description: "GEE, GeoAI methods, datasets, maps, quotas, and QA"
-  default_prompt: "Use $easygee to authorize geemap, authenticate Earth Engine, inspect quotas, discover datasets, choose and execute remote-sensing AI methods, preview maps in a browser, and review a reproducible GEE/geemap workflow with explicit GEE-to-local handoffs."
+  short_description: "Earth Engine projects, datasets, assets, exports and maps"
+  default_prompt: "Use $easygee to check my Google Earth Engine project, find the right dataset and prepare a verified export."

@@ -1,6 +1,30 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 - 2026-12-16
+
+### Download planning
+
+- Choose the smallest useful output, reuse verified results and distinguish raw sample size, actual transfers and EECU. Estimate compute only from comparable measurements.
+- Request a CSV of up to 1,000 sites or retrieve native pixels using lossless ZIP or array transport. Verify per-band values and validity masks. Resume by asset revision and tile checksum. Large jobs retain the Drive workflow.
+- Credit the GeeZip design inspiration in both READMEs and record the independent implementation in the source notes.
+
+### Earth Engine project workflows
+
+- Package seven focused skills for catalogs, assets, tasks, downloads, maps, diagnostics and quotas. Keep Partner Tier support and optional vector handoff.
+- Add six MCP tools and a JSON command adapter. Preview asset changes, project switches, cancellations and export submissions before applying them.
+- Track image exports with project-scoped records and resumable request IDs. Verify Drive bytes and MD5, and optionally combine aligned shards with rasterio.
+- Show assets, live tasks and local jobs in the existing layer drawer. Add temporary raster swipe, timeline, explicit pixel sampling and a partial monthly batch readout.
+- Distinguish local defaults, authenticated requests, observed batch usage and verified files. No new background cloud polling.
+
+### Map Console
+
+- Keep separate floating buttons and add contextual drawing controls,
+  a compact inspector, accessible drawers and project JSON actions.
+- Avoid stray measurement lines during inspection. Resume a paused polygon,
+  undo vertices and confirm clearing an AOI or a set of measurements.
+- Preserve catalog position on favorite changes, retry failed previews and
+  open existing layers without changing other recipes' visibility.
+- Prompt for a page-only CARTO key before switching away from a usable map.
 
 ### Reliability
 
@@ -51,10 +75,10 @@
   the easygee skill instead of being registered as separate skills.
 - The nested GeoAI entry is `geoai-with-python/README.md`, so the plugin
   registers only the top-level EasyGEE, Partner Tier and multimodal vector skills.
-- Both plugin manifests use version `0.5.1` so existing installations
+- Both plugin manifests use version `0.5.2` so existing installations
   receive the updated bundle through native host updates.
 - Map Console HTML, CSS, and JavaScript moved from `create_map_console.py`
-  into `skills/easygee/assets/map-console/`; generated pages are unchanged.
+  into `skills/easygee/assets/map-console/`.
 
 ### Removed
 
